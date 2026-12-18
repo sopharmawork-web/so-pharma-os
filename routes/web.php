@@ -20,3 +20,5 @@ Route::post('/logout',function(Request $request){
 })->middleware('auth')->name('logout');
 
 require __DIR__.'/directory.php';
+
+require __DIR__.'/tasks.php';
