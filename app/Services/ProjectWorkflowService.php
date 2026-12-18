@@ -9,7 +9,7 @@ final class ProjectWorkflowService {
  DB::transaction(function()use($actor,$projectId,$steps){
  abort_unless(User::query()->whereKey($actor->id)->where('active',true)->where('role','ceo')->exists(),403);
  $p=DB::table('projects')->lockForUpdate()->find($projectId);abort_unless($p&&$p->status==='active',404);
- $titles=WorkflowTemplates::TEMPLATES[$p->workflow_type]??[];
+ $titles=(new WorkflowCatalog)->steps($p->workflow_type,$p->workflow_version_id);
  if(!$titles||count($steps)!==count($titles)||DB::table('tasks')->where('project_id',$projectId)->exists())throw ValidationException::withMessages(['steps'=>'القالب غير صالح أو سبق توليد المهام']);
  $previous=null;$previousDue=null;
  foreach($titles as $i=>$title){
