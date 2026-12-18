@@ -1,0 +1,3 @@
+# البنية التقنية المقترحة
+Laravel + MySQL + Livewire + Tailwind؛ تطبيق مستقل monolith modular؛ REST API اختيارية؛ تخزين خاص للمرفقات؛ cron للتنبيهات؛ واجهة RTL/EN. اختيار الإصدار النهائي بعد فحص PHP وComposer وامتدادات PHP وإمكان توجيه document root إلى public. لا مشاركة قواعد بيانات أو أسرار مع SO EXPO.
+طبقات: HTTP controllers/policies، services، models، jobs، views. اختبارات صلاحيات وانتقالات وتقارير.
