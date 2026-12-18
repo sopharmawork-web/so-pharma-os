@@ -23,6 +23,7 @@ class TaskTransitionService {
  $notifications=new EmployeeNotificationService;
  if(in_array($next,[S::Assigned,S::Returned,S::Approved,S::Cancelled],true) && $task->assignee_id)$notifications->task($task->assignee_id,$task->id,'تحديث حالة المهمة: '.$next->value);
  if($next===S::Submitted && $task->reviewer_id)$notifications->task($task->reviewer_id,$task->id,'مهمة بانتظار مراجعتك');
+ if($next===S::Approved){$ready=DB::table('task_dependencies')->join('tasks','tasks.id','=','task_dependencies.task_id')->where('prerequisite_id',$task->id)->where('tasks.status','assigned')->select('tasks.id','tasks.assignee_id','tasks.title')->get();foreach($ready as $dependent){if(!DB::table('task_dependencies')->join('tasks','tasks.id','=','task_dependencies.prerequisite_id')->where('task_dependencies.task_id',$dependent->id)->whereNotIn('tasks.status',['approved','closed'])->exists())$notifications->task($dependent->assignee_id,$dependent->id,'مرحلة جاهزة للتنفيذ: '.$dependent->title);}}
  return $task;
  });
  }
