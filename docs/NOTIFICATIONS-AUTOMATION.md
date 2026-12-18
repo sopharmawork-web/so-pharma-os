@@ -1,0 +1,2 @@
+# Notifications and automation
+CEO workflow review screen is read-only initially. Planned editable rules require versioning, approval, validation and audit. In-app notifications are scoped to recipient. Email pending status is not proof of delivery. SMTP configuration, queue worker or cron, retry/idempotency, overdue escalation and preferences must be implemented and tested before enabling mail. Proposed reminders: assignment, return, review request, approval, overdue and approaching deadline; avoid duplicate reminders and respect Cairo business hours.
