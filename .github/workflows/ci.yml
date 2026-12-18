@@ -13,5 +13,6 @@ jobs:
           tools: composer:v2
       - run: composer validate
       - run: composer install --no-interaction --prefer-dist
-      - run: find app tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: find app tests routes config database bootstrap public -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php artisan route:list
       - run: vendor/bin/phpunit
