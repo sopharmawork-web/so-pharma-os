@@ -1,0 +1,3 @@
+# نموذج البيانات المنطقي
+users, departments, employees, department_memberships, roles, permissions, role_assignments; clients, services, projects; tasks (assignee_id, reviewer_id, department_id, client_id nullable, due_at, status, priority), task_events, task_comments, attachments; workflow_templates, workflow_steps, approvals; kpi_definitions, kpi_targets, kpi_measurements; notifications, audit_events.
+مفاتيح خارجية وفهارس على المسؤول والحالة والموعد والإدارة. سجل الانتقالات append-only على مستوى التطبيق. timestamps UTC وعرض Cairo. عدم حذف سجل تاريخي عند تعطيل موظف. نموذج منطقي وليس migrations جاهزة.
