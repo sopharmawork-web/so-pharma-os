@@ -1,0 +1,2 @@
+# Optional WorkDrive connection
+Disabled by default. Configure the account region, OAuth client ID, client secret, refresh token and existing root folder ID in the server environment only. Never commit credentials. The initial service exchanges a refresh token for an access token; no folder creation, file upload, download or synchronization is implemented or performed. Verify regional endpoints and authorized scopes against official Zoho documentation before enabling. Existing archive remains unchanged. Connection is independent of SO EXPO.
