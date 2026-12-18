@@ -20,6 +20,9 @@ class TaskTransitionService {
  if($next===S::Closed) $task->closed_at=now();
  $task->save();
  DB::table('task_events')->insert(['task_id'=>$task->id,'actor_id'=>$actor->id,'from_status'=>$previous->value,'to_status'=>$next->value,'reason'=>$reason,'created_at'=>now()]);
+ $notifications=new EmployeeNotificationService;
+ if(in_array($next,[S::Assigned,S::Returned,S::Approved,S::Cancelled],true) && $task->assignee_id)$notifications->task($task->assignee_id,$task->id,'تحديث حالة المهمة: '.$next->value);
+ if($next===S::Submitted && $task->reviewer_id)$notifications->task($task->reviewer_id,$task->id,'مهمة بانتظار مراجعتك');
  return $task;
  });
  }
