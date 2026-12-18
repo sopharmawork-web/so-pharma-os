@@ -19,3 +19,5 @@ Route::post('/logout',function(Request $request){
 require __DIR__.'/directory.php';
 
 require __DIR__.'/tasks.php';
+
+Route::get('/performance', App\Http\Controllers\PerformanceController::class)->middleware('auth')->name('performance.index');
