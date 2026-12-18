@@ -19,6 +19,6 @@ final class ProjectController {
  public function store(Request $r){
  $u=$r->user();abort_unless($u->active&&$u->role==='ceo',403);
  $d=$r->validate(['title'=>'required|string|max:255','client_id'=>['required',Rule::exists('clients','id')->where('active',true)],'owner_id'=>['required',Rule::exists('users','id')->where('active',true)],'workflow_type'=>['required',Rule::in(array_keys(WorkflowTemplates::TEMPLATES))],'due_date'=>'nullable|date_format:Y-m-d']);
- $client=DB::table('clients')->find($d['client_id']);DB::table('projects')->insert($d+['department_id'=>$client->department_id,'status'=>'active','created_at'=>now(),'updated_at'=>now()]);return back();
+ $client=DB::table('clients')->find($d['client_id']);DB::table('projects')->insert($d+['department_id'=>$client->department_id,'workflow_version_id'=>(new \App\Services\WorkflowCatalog)->latest($d['workflow_type'])->id??null,'status'=>'active','created_at'=>now(),'updated_at'=>now()]);return back();
  }
 }
