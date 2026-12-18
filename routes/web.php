@@ -25,7 +25,8 @@ Route::get('/performance', App\Http\Controllers\PerformanceController::class)->m
 \Illuminate\Support\Facades\Route::middleware('auth')->group(function(){
  \Illuminate\Support\Facades\Route::get('/notifications',[\App\Http\Controllers\NotificationController::class,'index']);
  \Illuminate\Support\Facades\Route::post('/notifications/{id}/read',[\App\Http\Controllers\NotificationController::class,'read']);
- \Illuminate\Support\Facades\Route::get('/workflows',function(\Illuminate\Http\Request $r){abort_unless($r->user()->active && $r->user()->role==='ceo',403);return view('workflows');});
+ \Illuminate\Support\Facades\Route::get('/workflows',[\App\Http\Controllers\WorkflowController::class,'index']);
+ \Illuminate\Support\Facades\Route::post('/workflows',[\App\Http\Controllers\WorkflowController::class,'store']);
 });
 
 Route::middleware('auth')->group(function(){Route::get('/projects',[App\Http\Controllers\ProjectController::class,'index']);Route::post('/projects',[App\Http\Controllers\ProjectController::class,'store']);});
