@@ -20,5 +20,7 @@
   },
   "config": {
     "sort-packages": true
-  }
+  },
+  "description": "Internal SO PHARMA operations management system",
+  "license": "proprietary"
 }
