@@ -21,3 +21,9 @@ require __DIR__.'/directory.php';
 require __DIR__.'/tasks.php';
 
 Route::get('/performance', App\Http\Controllers\PerformanceController::class)->middleware('auth')->name('performance.index');
+
+\Illuminate\Support\Facades\Route::middleware('auth')->group(function(){
+ \Illuminate\Support\Facades\Route::get('/notifications',[\App\Http\Controllers\NotificationController::class,'index']);
+ \Illuminate\Support\Facades\Route::post('/notifications/{id}/read',[\App\Http\Controllers\NotificationController::class,'read']);
+ \Illuminate\Support\Facades\Route::get('/workflows',function(\Illuminate\Http\Request $r){abort_unless($r->user()->active && $r->user()->role==='ceo',403);return view('workflows');});
+});
