@@ -12,7 +12,8 @@ class TaskTransitionService {
  $actor=User::query()->findOrFail($actor->id);
  $task=Task::query()->lockForUpdate()->findOrFail($taskId);
  if(!(new TaskPolicy)->transition($actor,$task,$next)) throw new AuthorizationException();
- if(in_array($next,[S::Returned,S::Cancelled],true) && trim($reason??'')==='') throw new InvalidArgumentException('Reason required');
+ if(in_array($next,[S::Returned,S::Cancelled,S::Submitted],true) && trim($reason??'')==='') throw \Illuminate\Validation\ValidationException::withMessages(['reason'=>'يجب إدخال السبب أو دليل الإنجاز']);
+ if(in_array($next,[S::InProgress,S::Submitted,S::Approved],true) && DB::table('task_dependencies')->join('tasks','tasks.id','=','task_dependencies.prerequisite_id')->where('task_dependencies.task_id',$task->id)->whereNotIn('tasks.status',['approved','closed'])->exists())throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'يجب اعتماد المهام السابقة أولاً']);
  $previous=$task->status;
  $task->status=$next;
  if($next===S::Approved) $task->approved_at=now();
