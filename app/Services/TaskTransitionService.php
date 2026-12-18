@@ -1,0 +1,25 @@
+<?php
+namespace App\Services;
+use App\Models\{User,Task};
+use App\Policies\TaskPolicy;
+use App\Domain\Tasks\TaskStatus as S;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Auth\Access\AuthorizationException;
+use InvalidArgumentException;
+class TaskTransitionService {
+ public function execute(User $actor,int $taskId,S $next,?string $reason=null): Task {
+ return DB::transaction(function() use($actor,$taskId,$next,$reason){
+ $actor=User::query()->findOrFail($actor->id);
+ $task=Task::query()->lockForUpdate()->findOrFail($taskId);
+ if(!(new TaskPolicy)->transition($actor,$task,$next)) throw new AuthorizationException();
+ if(in_array($next,[S::Returned,S::Cancelled],true) && trim($reason??'')==='') throw new InvalidArgumentException('Reason required');
+ $previous=$task->status;
+ $task->status=$next;
+ if($next===S::Approved) $task->approved_at=now();
+ if($next===S::Closed) $task->closed_at=now();
+ $task->save();
+ DB::table('task_events')->insert(['task_id'=>$task->id,'actor_id'=>$actor->id,'from_status'=>$previous->value,'to_status'=>$next->value,'reason'=>$reason,'created_at'=>now()]);
+ return $task;
+ });
+ }
+}
