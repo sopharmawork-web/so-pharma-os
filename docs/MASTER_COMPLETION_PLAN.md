@@ -71,3 +71,9 @@ Phase 03 remains incomplete and is deferred, not accepted. Begin phase 04 withou
 
 ## CEO-approved next sequence
 Complete phase 04 acceptance gates before implementing phase 05. Phase 05 must use the previously approved SO PHARMA service and pricing guide as source of truth; verify the original guide and distinguish inclusive/exclusive official fees, currency and effective dates. Do not modify Zoho CRM or Books. Preserve deferred phase 03 gates.
+
+## Phase 04 verified regression checkpoint
+- CI 296 (50494492842) succeeded at 1f830deacc7216007045a6035f2ca51314fa337c: directory lifecycle, department isolation, assigned employee visibility, relationship deletion protection and CSV import tests passed.
+- Normalized identity checks and concurrent unique-conflict handling implemented at 597b8d7 and f4f2bc1. XLSX partner fixture corrected at 8955903; CI 300 (50495138569) pending at checkpoint.
+- Remaining: verify CI 300; enforce non-null identity keys across all writers and fixtures; verify MySQL concurrency. Do not mark phase 04 complete until gates pass.
+- Phase 05 acceptance scope: product/service master, versioned prices with currency and effective dates, fee inclusion, cost and margin, project/client/partner links, CEO-authorized changes and audit, regression tests. No Zoho access. No unverified price seed data.
