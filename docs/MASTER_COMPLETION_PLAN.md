@@ -8,7 +8,7 @@ Recovered from approved conversation, 2026-12-19. Existing Laravel 12 project; d
 | 02 | Department manager dashboard | Existing implementation reported; verification pending |
 | 03 | Employee records, hierarchy, permissions and governance | DEFERRED — open gaps retained by CEO direction |
 | 04 | Clients, factories and suppliers | COMPLETE — CI 308 verified |
-| 05 | Products, services and prices | IN PROGRESS |
+| 05 | Products, services and prices | Development tests passed; private production import pending |
 | 06 | Document center | Open |
 | 07 | Performance and reports | Verify existing implementation |
 | 08 | Notifications, automation and escalation | Verify existing implementation |
@@ -91,7 +91,7 @@ CI 308 (50513287558), commit ecc36e5aa607aa02ec0a3ca61b539f7266ecced1: MySQL 8 a
 - [x] CI 316 (50515314699): MySQL and SQLite each passed 52 tests / 303 assertions, including catalog lifecycle.
 - [x] Client, partner and project relationship schema, audited endpoint and RTL UI implemented (603039b, 5ff95da, b88b6cd, 3defd5f).
 - [x] Private local CSV importer with dry run, explicit CEO attribution, transaction and idempotency (d7f5119); import regression test b48b1bb; CI 322 (50516306979) succeeded.
-- [ ] Relationship regression test b66d17d9a080d7f7a8bc312981548d82e5ef5c1d: verify CI.
+- [x] Relationship regression test b66d17d9a080d7f7a8bc312981548d82e5ef5c1d: CI 323 (50516841083), both MySQL and SQLite passed 54 tests / 341 assertions.
 - [ ] Prepare confidential COM-01 V1.0 CSV outside repository; no actual commercial prices in Git history. Confirm effective date at deployment; quote-only services must have blank price.
 - [ ] Run private import against authorized target database and reconcile counts, fees and source references. No production access asserted.
 - [ ] Final acceptance and closure. Phase 03 remains deferred. No Zoho access.
