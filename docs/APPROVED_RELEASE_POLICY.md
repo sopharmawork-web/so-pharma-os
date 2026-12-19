@@ -63,3 +63,6 @@ Provide a basic global search in the shared authenticated layout for clients, co
 
 ## Customer 360
 Unified customer profile with company/contact details, requested products/services, registration/manufacturing/export projects, communications and follow-ups, documents, responsible employee, last/next follow-up, open issues/tasks, status prospect/active/inactive/stopped. Reuse existing relationships, enforce department and object permissions on all sections. No Zoho access or integration.
+
+## Operational project tracking
+Each registration, manufacturing and export project has client, owner, milestones, approved completion progress, start and expected delivery dates, assigned tasks, required documents and approvals, blockers and responsible party, next action. Health: green on track, yellow at risk, red overdue, gray paused with reason, blue completed and approved. Closure requires all mandatory milestones and approvals. Reuse existing project lifecycle and authorization; do not rebuild.
