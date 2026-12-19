@@ -54,3 +54,6 @@ Show today's, overdue, upcoming and returned tasks with reasons, assigned projec
 
 ## CEO dashboard
 Eight sections: staff/performance, tasks/approvals, registration/R&D, manufacturing, export, clients, financial approvals, executive reports. Urgent decisions and exceptions at top. Keep V1 operational rather than ERP.
+
+## Executive exception alerts
+Critical: immediate export issues, financial approval requests, delivery risk and security incidents. Important: daily report for overdue tasks, registration deficiencies and supplier delays. Normal: end-of-day completion and operational updates. Deduplicate until state changes or escalation threshold is crossed. Respect role visibility.
