@@ -13,3 +13,6 @@ Artisan::command('sopharma:create-admin',function(){
 
 Artisan::command('sopharma:automation',function(){$this->info('Notifications: '.(new \App\Services\AutomationEngine)->run());});
 \Illuminate\Support\Facades\Schedule::command('sopharma:automation')->everyFifteenMinutes()->withoutOverlapping();
+
+Artisan::command('sopharma:recurring',function(){$this->info('Generated: '.(new \App\Services\RecurringTaskService)->run());});
+\Illuminate\Support\Facades\Schedule::command('sopharma:recurring')->everyMinute()->withoutOverlapping();
