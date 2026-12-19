@@ -45,8 +45,8 @@ final class DirectoryManagementTest extends TestCase {
  $b=DB::table('departments')->insertGetId(['name_ar'=>'ب','name_en'=>'B','created_at'=>now(),'updated_at'=>now()]);
  DB::table('users')->whereIn('id',[$manager->id,$employee->id])->update(['department_id'=>$a]);
  $manager->refresh();$employee->refresh();
- $one=DB::table('clients')->insertGetId(['name'=>'Visible Client','department_id'=>$a,'active'=>true,'created_at'=>now(),'updated_at'=>now()]);
- $two=DB::table('clients')->insertGetId(['name'=>'Hidden Client','department_id'=>$b,'active'=>true,'created_at'=>now(),'updated_at'=>now()]);
+ $one=DB::table('clients')->insertGetId(['name'=>'Visible Client','identity_key'=>hash('sha256',json_encode(['visible client','',''],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'department_id'=>$a,'active'=>true,'created_at'=>now(),'updated_at'=>now()]);
+ $two=DB::table('clients')->insertGetId(['name'=>'Hidden Client','identity_key'=>hash('sha256',json_encode(['hidden client','',''],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'department_id'=>$b,'active'=>true,'created_at'=>now(),'updated_at'=>now()]);
  $this->actingAs($manager)->get('/clients')->assertOk()->assertSee('Visible Client')->assertDontSee('Hidden Client');
  $this->get('/clients/'.$one)->assertOk()->assertDontSee('تعديل بيانات العميل')->assertDontSee('سجل التعديلات');
  $this->get('/clients/'.$two)->assertNotFound();
