@@ -45,3 +45,6 @@ PDF, Word, Excel and images, maximum 25 MB per file. Classify by client/project/
 
 ## Concurrent sessions
 Allow simultaneous desktop and mobile sessions. Invalidate all existing sessions on password change or account disable; enforce on every authenticated request, including after reactivation. Do not rely solely on remember-token rotation.
+
+## Employee profile
+Employee may update own photo, phone and password only. Official email, job, department, manager and permissions are CEO-managed. Validate photo and keep private. Audit administrative changes.
