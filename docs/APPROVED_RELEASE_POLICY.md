@@ -60,3 +60,6 @@ Critical: immediate export issues, financial approval requests, delivery risk an
 
 ## Global search
 Provide a basic global search in the shared authenticated layout for clients, contacts, factories, suppliers, products, services, projects, tasks, documents, employees and departments. Apply existing object-level authorization before matching or returning results, including counts and snippets. No external search service or Zoho integration.
+
+## Customer 360
+Unified customer profile with company/contact details, requested products/services, registration/manufacturing/export projects, communications and follow-ups, documents, responsible employee, last/next follow-up, open issues/tasks, status prospect/active/inactive/stopped. Reuse existing relationships, enforce department and object permissions on all sections. No Zoho access or integration.
