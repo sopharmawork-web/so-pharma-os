@@ -12,4 +12,8 @@
 - مراحل التنفيذ: توثيق المتطلبات والهيكل والصلاحيات ومؤشرات الأداء وقاعدة البيانات، تصميم الواجهات، اعتماد الإدارة، البرمجة والاختبارات، ثم النشر.
 - لا بيانات حساسة أو مفاتيح وصول في المستودع. صلاحيات حسب الدور وسجل تدقيق وموافقات بشرية على الإجراءات الحساسة.
 
-Status: Design only. No application code or production deployment approved yet.
+## Implementation status
+Laravel 12 / PHP 8.2+ application code exists. Current UI uses Blade and centralized CSS, Arabic RTL; full English localization is outstanding. Core directories, projects, tasks, approvals, KPI, notifications, recurring tasks, automation, client and partner records, CSV/XLSX data tools are implemented in initial form. WorkDrive is optional token exchange only. No production deployment verified.
+
+Outstanding: document and product/service modules, comprehensive audit and authorization tests, project closure, backup/restore, MySQL and browser acceptance tests, SMTP/cron configuration, cPanel verification. Operational imports deferred by CEO. See docs/DESIGN-SYSTEM.md for approved design standard.
+
