@@ -48,3 +48,6 @@ Allow simultaneous desktop and mobile sessions. Invalidate all existing sessions
 
 ## Employee profile
 Employee may update own photo, phone and password only. Official email, job, department, manager and permissions are CEO-managed. Validate photo and keep private. Audit administrative changes.
+
+## Employee dashboard
+Show today's, overdue, upcoming and returned tasks with reasons, assigned projects, own monthly performance, notifications and instructions, own leave/advance requests and approval status, and authorized work attachments. Hide unauthorized modules; enforce access on server as well as UI.
