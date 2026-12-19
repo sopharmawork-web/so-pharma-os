@@ -54,3 +54,5 @@ Route::get('/data-center/{entity}/xlsx',[\App\Http\Controllers\DataCenterControl
 Route::get('/data-center/operational/{entity}',[\App\Http\Controllers\DataCenterController::class,'operationalExport'])->middleware('auth');
 
 Route::post('/projects/{project}/close',[App\Http\Controllers\ProjectController::class,'close'])->middleware('auth')->whereNumber('project');
+
+Route::middleware('auth')->group(function(){Route::get('/payroll',[\App\Http\Controllers\PayrollController::class,'index']);Route::post('/payroll',[\App\Http\Controllers\PayrollController::class,'store']);});
