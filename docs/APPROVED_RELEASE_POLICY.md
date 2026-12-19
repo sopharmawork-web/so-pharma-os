@@ -34,3 +34,6 @@ Disable access immediately even with open obligations; retain historical records
 
 ## Leave delegation
 CEO approves eligible substitute, explicit task and permission scope, start/end dates. No automatic financial delegation. Expire access automatically; record actual actor. HR/executive assistant monitors leave. Preserve original attribution.
+
+## Monthly performance
+Default score out of 100: timeliness 40%, quality 30%, completion 20%, direct manager assessment 10%. Exclude externally caused delays only after authorized approval. CEO may configure weights per job function. Preserve historical scores and weight versions. Missing evidence must not be silently treated as zero or full marks.
