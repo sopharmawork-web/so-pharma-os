@@ -42,3 +42,6 @@ Performance bands: >=90 excellent, >=80 very good, >=70 good, >=60 acceptable, b
 
 ## Essential attachments
 PDF, Word, Excel and images, maximum 25 MB per file. Classify by client/project/department/task; search by document, client or project. Preserve prior versions, archive rather than hard delete. Private storage, authorized download by function and project; audit upload, update and archive. Validate file type server-side; no public URLs. Keep within V1 essential attachment scope.
+
+## Concurrent sessions
+Allow simultaneous desktop and mobile sessions. Invalidate all existing sessions on password change or account disable; enforce on every authenticated request, including after reactivation. Do not rely solely on remember-token rotation.
