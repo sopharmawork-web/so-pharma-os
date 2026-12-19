@@ -70,3 +70,5 @@ Route::middleware('auth')->group(function(){
  Route::post('/catalog/{id}/update',[\App\Http\Controllers\CatalogController::class,'update'])->whereNumber('id');
  Route::post('/catalog/{id}/prices',[\App\Http\Controllers\CatalogController::class,'price'])->whereNumber('id');
 });
+
+Route::post('/catalog/{id}/link',[\App\Http\Controllers\CatalogController::class,'link'])->middleware('auth')->whereNumber('id');
