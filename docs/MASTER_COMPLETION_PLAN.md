@@ -68,3 +68,6 @@ Phase 03 remains incomplete and is deferred, not accepted. Begin phase 04 withou
 - CI 266 (50492869016) passed on 495ff453416ad041d394ccc519e11b871245a0b9.
 - DirectoryManagementTest.php added at 26471ed93887e65dc8633175a43629a4ea8e658c; targeted test execution pending verification.
 - Remaining: department-scoped access policy (currently CEO-only), concurrent duplicate prevention, change history and relationship protection tests. Phase remains open.
+
+## CEO-approved next sequence
+Complete phase 04 acceptance gates before implementing phase 05. Phase 05 must use the previously approved SO PHARMA service and pricing guide as source of truth; verify the original guide and distinguish inclusive/exclusive official fees, currency and effective dates. Do not modify Zoho CRM or Books. Preserve deferred phase 03 gates.
