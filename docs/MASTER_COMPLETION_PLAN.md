@@ -1,0 +1,33 @@
+# SO PHARMA OS — Master Completion Plan
+
+Recovered from approved conversation, 2026-12-19. Existing Laravel 12 project; do not rebuild. Independent from SO EXPO (repository, database, users, deployment). No fictitious operational data.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 01 | CEO and employee dashboards | Existing implementation reported; verification pending |
+| 02 | Department manager dashboard | Existing implementation reported; verification pending |
+| 03 | Employee records, hierarchy, permissions and governance | IN PROGRESS — priority closure per CEO |
+| 04 | Clients, factories and suppliers | Verify existing implementation |
+| 05 | Products, services and prices | Open |
+| 06 | Document center | Open |
+| 07 | Performance and reports | Verify existing implementation |
+| 08 | Notifications, automation and escalation | Verify existing implementation |
+| 09 | Unified design and Arabic/English | Open |
+| 10 | Security and backup/restore | Open |
+| 11 | Comprehensive integration and acceptance tests | Open |
+| 12 | cPanel installation package | Open |
+
+## Phase 03 closure checklist
+- [ ] Verify approved organization structure, direct managers, department scope and employee records.
+- [ ] Complete server-side role and object-level permission matrix; deny unauthorized direct requests.
+- [ ] Supplier payments require CEO approval; finance manager may approve salary advances up to one third of approved salary; larger advances require CEO approval.
+- [ ] Link advances to authoritative approved payroll records; do not trust manually submitted salary amounts.
+- [ ] Record financial approval details and actors in audit trail; verify access and integrity.
+- [ ] Verify final product technical release and packaging/design approval responsibilities.
+- [ ] Test permitted and denied cases, cross-department access, threshold boundaries, missing salary, tampering, duplicate approvals and audit records.
+
+## Completion gate for every phase
+Review existing code; implement gaps; run relevant automated tests and fix failures; commit to GitHub; verify commit and successful test results; update this checklist with commit SHA and test evidence. Never mark complete from a report alone. Start with phase 03 as explicitly requested, then resume remaining phases in approved order, verifying phases 01 and 02 rather than rebuilding them. No production readiness claim until deployment prerequisites and acceptance tests are verified.
+
+## Initial evidence
+README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding modules/tests. Commit aaaf489f211a3f596970e46638a74cec01d81fc0 adds manual salary and advance inputs to approval form; authoritative payroll linkage remains to be verified. No new functional changes or successful test runs are asserted by this baseline.
