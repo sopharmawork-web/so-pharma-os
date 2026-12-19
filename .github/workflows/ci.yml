@@ -16,3 +16,9 @@ jobs:
       - run: find app tests routes config database bootstrap public -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php artisan route:list
       - run: vendor/bin/phpunit
+      - run: php artisan view:cache
+      - name: Test database migrations on SQLite
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: php artisan migrate --force
