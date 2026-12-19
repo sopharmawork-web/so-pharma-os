@@ -53,4 +53,18 @@ final class ApprovalController {
    DB::table('approval_gates')->where('id',$id)->update(['approved_at'=>now(),'evidence'=>$d['evidence'],'updated_at'=>now()]);
   });return back();
  }
+
+ public function disburse(Request $r,int $id){
+  $u=$r->user();abort_unless($u->active&&in_array($u->role,['ceo','accountant'],true),403);
+  $r->validate(['reference'=>'required|string|max:200']);
+  DB::transaction(function()use($u,$id,$r){
+   $g=DB::table('approval_gates')->lockForUpdate()->find($id);abort_unless($g,404);
+   abort_unless(in_array($g->kind,['supplier_payment','salary_advance_over_limit','salary_advance_within_limit'],true)&&$g->approved_at,422);
+   $snapshot=DB::table('financial_approval_audit')->where('approval_gate_id',$id)->where('event','approved')->first();
+   abort_unless($snapshot,422);
+   abort_if(DB::table('financial_approval_audit')->where('approval_gate_id',$id)->where('event','disbursed')->exists(),422);
+   DB::table('financial_approval_audit')->insert(['approval_gate_id'=>$id,'actor_id'=>$u->id,'payroll_id'=>$snapshot->payroll_id,'event'=>'disbursed','kind'=>$g->kind,'advance_amount'=>$snapshot->advance_amount,'monthly_salary'=>$snapshot->monthly_salary,'created_at'=>now()]);
+   DB::table('account_audit')->insert(['actor_id'=>$u->id,'user_id'=>$u->id,'changes'=>json_encode(['financial_disbursement'=>$id,'reference'=>$r->input('reference')]),'created_at'=>now()]);
+  });return back();
+ }
 }
