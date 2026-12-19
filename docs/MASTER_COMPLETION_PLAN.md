@@ -45,3 +45,10 @@ README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding mod
 - Accountant may approve advances only up to one third of the employee's approved monthly salary in aggregate per month; exceeding that cumulative limit requires CEO approval. Prevent splitting requests and self-approval.
 - Disbursement only after approval; record request, approval, disbursement, actors and timestamps in protected audit records. Neither role may delete audit records.
 - This supersedes the provisional CEO-only payroll registry policy. Implementation and regression tests pending; phase 03 remains open.
+
+## Phase 03 verified financial regression evidence
+- Accountant payroll access and financial request preparation implemented. CI 250 succeeded (50490972208).
+- Disbursement endpoint and UI implemented. CI 254 succeeded (50491227770).
+- Supplier payment lifecycle integration test passed CI 255 (50491319394), commit ccc46dc52e3e79427bf971b3e837e75d23223da2.
+- Cumulative advance threshold, missing payroll and tampered salary integration tests passed CI 256 (50491381221), commit e00b4a1ff7102485540d57dae3bb23b5f5b40042.
+- Financial regression milestone verified. Full phase closure remains blocked by organization assignment verification, complete object-level authorization matrix, technical/design responsibility verification, and supplier payment amount capture and reconciliation. Disbursement records are internal, not bank transfers. No production acceptance asserted.
