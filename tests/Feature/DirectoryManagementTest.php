@@ -29,6 +29,13 @@ final class DirectoryManagementTest extends TestCase {
  $this->get($url.'/'.$id)->assertForbidden();
  $this->actingAs($ceo)->from($url.'/'.$id)->post($url.'/'.$id.'/update',$data)->assertRedirect($url.'/'.$id)->assertSessionHasNoErrors();
  $this->assertDatabaseHas($table,['id'=>$id,'active'=>0]);
+ $key=$table==='clients'?'client_id':'partner_id';
+ $this->assertDatabaseHas('directory_audit',[$key=>$id,'actor_id'=>$ceo->id,'event'=>'created']);
+ $this->assertDatabaseHas('directory_audit',[$key=>$id,'actor_id'=>$ceo->id,'event'=>'updated']);
+ $entry=DB::table('directory_audit')->where($key,$id)->where('event','updated')->first();
+ $this->assertEquals(1,json_decode($entry->before,true)['active']);
+ $this->assertEquals(0,json_decode($entry->after,true)['active']);
+ $this->get($url.'/'.$id)->assertOk()->assertSee('سجل التعديلات');
  $this->assertDatabaseCount($table,1);
  }
  }
