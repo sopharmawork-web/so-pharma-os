@@ -42,5 +42,17 @@ final class ProjectLifecycleTest extends TestCase {
   $this->assertDatabaseHas('tasks',['id'=>$tasks[1]->id,'status'=>'in_progress']);
   $this->assertDatabaseHas('task_events',['task_id'=>$first,'to_status'=>'approved','actor_id'=>$reviewer->id]);
   $this->assertDatabaseHas('employee_notifications',['task_id'=>$tasks[1]->id,'user_id'=>$worker->id]);
+  $this->actingAs($worker)->post('/projects/'.$project.'/close',['evidence'=>'Test'])->assertForbidden();
+  $this->actingAs($ceo)->from('/projects')->post('/projects/'.$project.'/close',['evidence'=>'Test'])->assertSessionHasErrors('project');
+  foreach($tasks->slice(1) as $task){
+   if($task->id!==$tasks[1]->id)$svc->execute($worker,$task->id,S::InProgress);
+   $svc->execute($worker,$task->id,S::Submitted,'Evidence');
+   $svc->execute($reviewer,$task->id,S::Approved);
+   $svc->execute($reviewer,$task->id,S::Closed);
+  }
+  $this->actingAs($ceo)->post('/projects/'.$project.'/close',['evidence'=>'All stages verified'])->assertRedirect();
+  $this->assertDatabaseHas('projects',['id'=>$project,'status'=>'closed','closed_by'=>$ceo->id,'closure_evidence'=>'All stages verified']);
+  $this->assertNotNull(DB::table('projects')->find($project)->closed_at);
+  $this->post('/projects/'.$project.'/close',['evidence'=>'Duplicate'])->assertSessionHasErrors('project');
  }
 }
