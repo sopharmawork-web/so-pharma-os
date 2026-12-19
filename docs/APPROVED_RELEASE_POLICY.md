@@ -66,3 +66,6 @@ Unified customer profile with company/contact details, requested products/servic
 
 ## Operational project tracking
 Each registration, manufacturing and export project has client, owner, milestones, approved completion progress, start and expected delivery dates, assigned tasks, required documents and approvals, blockers and responsible party, next action. Health: green on track, yellow at risk, red overdue, gray paused with reason, blue completed and approved. Closure requires all mandatory milestones and approvals. Reuse existing project lifecycle and authorization; do not rebuild.
+
+## Audit coverage
+Extend existing audit records to material creates, updates, approvals, rejections, deadline changes, permissions and archival, recording actor, timestamp and safe before/after values. CEO full authorized audit, managers scoped departmental history, employees own task history. No application user may edit/delete audit records. Exclude passwords, reset tokens, session secrets and other authentication secrets; enforce server-side scope. Preserve existing audit architecture.
