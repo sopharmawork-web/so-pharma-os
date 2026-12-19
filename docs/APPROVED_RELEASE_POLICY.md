@@ -1,0 +1,24 @@
+# CEO-approved V1 release policy — 2026-12-19
+These are approved requirements, not implementation status.
+
+## Hosting and launch
+Private authenticated HTTPS site os.sopharmaegypt.com, independent database and project, no search indexing. GitHub is source of truth; no undocumented hosting edits. Test branch on SQLite and MySQL before merging, retest main. Stage with synthetic data, verify security/UI and restore, then import approved data privately. All staff pilot for seven working days, fix defects, CEO final acceptance. Rollback required. No Zoho access or integration.
+
+## Initial data (temporary scope)
+Current staff/departments, deduplicated clients, suppliers/factories, approved 2027 service prices, active registration/manufacturing/export projects, 2026/2027 correspondence. Exclude closed historical tasks and historical accounts/balances. Preserve future import option. No private records in Git.
+
+## Work policy
+Each task has assignee, reviewer, due date and priority. No self approval. Direct manager reviews, returns or approves. Late tasks visible to manager and executive assistant; escalate after one working day to CEO. Cairo working hours Sunday–Thursday 08:00–16:00. Preserve approved task history; support vacation delegation. Performance based on timeliness, quality and completion.
+
+## Reports and messaging
+Cairo working days: 08:00 personal tasks, 08:15 manager overdue summary, 09:00 CEO summary, 15:30 completion/pending report. Sunday weekly report; first working day monthly performance; urgent issues and approval notifications on occurrence. In-app notifications. WhatsApp Click-to-Chat only, user confirms send; no API or unofficial automation. Role-scoped text, no financial or confidential document contents.
+
+## Backup
+Daily database and document backups, daily retention 30 days, monthly retention 12 months, encrypted offsite weekly copy, mandatory pre-update backup, monthly restore test, CEO-only download, permanent audit retention and archive rather than hard delete. Verify hosting capacity and offsite destination before activation.
+
+## Authentication
+Individual accounts; minimum password length 8, mandatory change of temporary password at first login, no account lockout for failed attempts, no 2FA per CEO decision. Preserve request throttling without disabling accounts as security recommendation pending explicit confirmation. Idle timeout 30 minutes. Audit login successes/failures and admin resets without credentials. CEO can disable accounts while retaining history. Remote/mobile access permitted. No periodic password rotation unless compromise suspected.
+Password recovery via expiring single-use email link and CEO administrative reset. SMTP setup and verification required; no Zoho. Never store plaintext credentials.
+
+## Release gates
+Implement approved role matrix separately. Verify authentication, permissions, reports, backups, WhatsApp and UI on staging. Do not claim implementation from this document. No production deployment until hosting compatibility and acceptance gates pass.
