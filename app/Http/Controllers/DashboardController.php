@@ -20,6 +20,15 @@ class DashboardController {
  $executive=['projects'=>(clone $projects)->count(),'late_projects'=>(clone $projects)->where('due_date','<',now('Africa/Cairo')->toDateString())->count(),'blocked'=>$blocked->count(),'approvals'=>(clone $pending)->count(),'clients'=>DB::table('clients')->where('active',true)->count(),'employees'=>DB::table('employees')->join('users','users.id','=','employees.user_id')->where('users.active',true)->count(),'decisions'=>(clone $pending)->join('users','users.id','=','approval_gates.approver_id')->select('tasks.title','approval_gates.kind','users.name')->orderBy('approval_gates.id')->limit(10)->get(),'delayed'=>(clone $projects)->join('clients','clients.id','=','projects.client_id')->where('projects.due_date','<',now('Africa/Cairo')->toDateString())->select('projects.title','projects.due_date','clients.name')->orderBy('projects.due_date')->limit(10)->get()];
  $departments=DB::table('departments')->leftJoin('tasks','departments.id','=','tasks.department_id')->select('departments.id','departments.name_ar')->selectRaw("COUNT(tasks.id) as total, SUM(CASE WHEN tasks.status IN ('approved','closed') THEN 1 ELSE 0 END) as closed, SUM(CASE WHEN tasks.status IN ('draft','assigned','in_progress','submitted','returned') AND tasks.due_at < ? THEN 1 ELSE 0 END) as overdue, SUM(CASE WHEN tasks.status='submitted' THEN 1 ELSE 0 END) as review",[now()])->groupBy('departments.id','departments.name_ar')->get();
  }
- return view('dashboard',compact('metrics','late','departments','executive','unread'));
+ $personal=Task::query()->where('assignee_id',$u->id);
+ $start=now('Africa/Cairo')->startOfDay()->utc();$end=now('Africa/Cairo')->addDay()->startOfDay()->utc();
+ $today=(clone $personal)->whereIn('status',$open)->where('due_at','>=',$start)->where('due_at','<',$end)->orderBy('due_at')->get();
+ $personalMetrics=['open'=>(clone $personal)->whereIn('status',$open)->count(),'today'=>$today->count(),'overdue'=>(clone $personal)->whereIn('status',$open)->where('due_at','<',now())->count(),'closed'=>(clone $personal)->where('status','closed')->count()];
+ $team=collect();
+ if($u->role==='manager' && $u->department_id!==null){
+ $team=DB::table('users')->leftJoin('tasks',function($j)use($u){$j->on('tasks.assignee_id','=','users.id')->where('tasks.department_id',$u->department_id);})->where('users.department_id',$u->department_id)->where('users.active',true)->select('users.id','users.name')->selectRaw("COUNT(tasks.id) as total, SUM(CASE WHEN tasks.status IN ('approved','closed') THEN 1 ELSE 0 END) as completed, SUM(CASE WHEN tasks.status IN ('draft','assigned','in_progress','submitted','returned') AND tasks.due_at < ? THEN 1 ELSE 0 END) as overdue",[now()])->groupBy('users.id','users.name')->orderBy('users.name')->get();
+ }
+ $recentNotifications=DB::table('employee_notifications')->where('user_id',$u->id)->orderByDesc('id')->limit(5)->get();
+ return view('dashboard',compact('metrics','late','departments','executive','unread','today','personalMetrics','team','recentNotifications'));
  }
 }
