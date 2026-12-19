@@ -50,3 +50,5 @@ Route::middleware('auth')->group(function(){Route::get('/partners',[\App\Http\Co
 Route::middleware('auth')->group(function(){Route::get('/data-center',[\App\Http\Controllers\DataCenterController::class,'index']);Route::get('/data-center/{entity}/template',[\App\Http\Controllers\DataCenterController::class,'template']);Route::get('/data-center/{entity}/export',[\App\Http\Controllers\DataCenterController::class,'download']);Route::post('/data-center/preview',[\App\Http\Controllers\DataCenterController::class,'preview']);Route::post('/data-center/commit',[\App\Http\Controllers\DataCenterController::class,'commit']);});
 
 Route::get('/data-center/{entity}/xlsx',[\App\Http\Controllers\DataCenterController::class,'xlsx'])->middleware('auth');
+
+Route::get('/data-center/operational/{entity}',[\App\Http\Controllers\DataCenterController::class,'operationalExport'])->middleware('auth');
