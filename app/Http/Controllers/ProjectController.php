@@ -16,6 +16,9 @@ final class ProjectController {
  $d=$r->validate(['steps'=>'required|array|max:30','steps.*.assignee_id'=>'required|integer','steps.*.reviewer_id'=>'required|integer','steps.*.due_at'=>'required|date_format:Y-m-d\TH:i']);
  $service->generate($r->user(),$project,$d['steps']);return back();
  }
+ public function close(Request $r,int $project,\App\Services\ProjectClosureService $service){
+ $d=$r->validate(['evidence'=>'required|string|max:4000']);$service->close($r->user(),$project,$d['evidence']);return back();
+ }
  public function store(Request $r){
  $u=$r->user();abort_unless($u->active&&$u->role==='ceo',403);
  $d=$r->validate(['title'=>'required|string|max:255','client_id'=>['required',Rule::exists('clients','id')->where('active',true)],'owner_id'=>['required',Rule::exists('users','id')->where('active',true)],'workflow_type'=>['required',Rule::in(array_keys(WorkflowTemplates::TEMPLATES))],'due_date'=>'nullable|date_format:Y-m-d']);
