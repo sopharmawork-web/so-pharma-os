@@ -12,9 +12,13 @@ class TaskController {
  $u=$r->user();abort_unless($u->active,403);
  $q=Task::query();
  if($u->role!=='ceo') $q->where(function($q)use($u){$q->where('assignee_id',$u->id)->orWhere('reviewer_id',$u->id);if($u->role==='manager' && $u->department_id!==null)$q->orWhere('department_id',$u->department_id);});
+ $filters=$r->validate(['search'=>'nullable|string|max:100','status'=>['nullable',Rule::enum(TaskStatus::class)],'priority'=>['nullable',Rule::in(['low','normal','high','urgent'])],'assignee'=>'nullable|integer|min:1','late'=>'nullable|in:1','view'=>'nullable|in:list,board']);
+ if(!empty($filters['search']))$q->where('title','like','%'.$filters['search'].'%');
+ foreach(['status'=>'status','priority'=>'priority','assignee'=>'assignee_id'] as $key=>$column)if(!empty($filters[$key]))$q->where($column,$filters[$key]);
+ if(!empty($filters['late']))$q->whereNotIn('status',['approved','closed','cancelled'])->where('due_at','<',now());
  $admin=$u->role==='ceo'||($u->role==='manager' && $u->department_id!==null);
  $scope=fn($q)=>$u->role==='ceo'?$q:$q->where('department_id',$u->department_id);
- return view('tasks',['tasks'=>$q->orderByRaw("CASE WHEN status IN ('closed','cancelled','approved') THEN 1 ELSE 0 END")->orderByRaw("CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END")->orderBy('due_at')->orderBy('id')->paginate(30),'admin'=>$admin,'departments'=>$admin?DB::table('departments')->where('active',true)->when($u->role!=='ceo',fn($q)=>$q->where('id',$u->department_id))->get():collect(),'users'=>$admin?$scope(DB::table('users')->where('active',true))->select('id','name')->get():collect(),'clients'=>$admin?$scope(DB::table('clients')->where('active',true))->get():collect(),'policy'=>new TaskPolicy]);
+ return view('tasks',['tasks'=>$q->orderByRaw("CASE WHEN status IN ('closed','cancelled','approved') THEN 1 ELSE 0 END")->orderByRaw("CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END")->orderBy('due_at')->orderBy('id')->paginate(30)->withQueryString(),'filters'=>$filters,'admin'=>$admin,'departments'=>$admin?DB::table('departments')->where('active',true)->when($u->role!=='ceo',fn($q)=>$q->where('id',$u->department_id))->get():collect(),'users'=>$admin?$scope(DB::table('users')->where('active',true))->select('id','name')->get():collect(),'clients'=>$admin?$scope(DB::table('clients')->where('active',true))->get():collect(),'policy'=>new TaskPolicy]);
  }
  public function store(Request $r){
  $u=$r->user();abort_unless($u->active && in_array($u->role,['ceo','manager'],true),403);
