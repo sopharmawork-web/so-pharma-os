@@ -13,7 +13,11 @@ final class PasswordRecoveryController {
  public function reset(Request $r){
  $d=$r->validate(['email'=>'required|email|max:255','token'=>'required|string','password'=>'required|string|min:8|max:72|confirmed']);
  $status=Password::reset($d+['active'=>true],function(User $u,string $password){
- $u->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60)])->save();
+ DB::transaction(function()use($u,$password){
+ $locked=User::query()->lockForUpdate()->findOrFail($u->id);
+ $locked->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60),'auth_version'=>(int)$locked->auth_version+1])->save();
+ DB::table('account_audit')->insert(['actor_id'=>$u->id,'user_id'=>$u->id,'changes'=>json_encode(['event'=>'password_recovered'],JSON_THROW_ON_ERROR),'created_at'=>now()]);
+ });
  });
  if($status!==Password::PASSWORD_RESET)return back()->withErrors(['email'=>'رابط الاستعادة غير صالح أو منتهي.']);
  return redirect()->route('login')->with('status','تم تغيير كلمة المرور.');

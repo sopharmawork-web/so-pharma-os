@@ -22,6 +22,10 @@ class DirectoryController {
  if($d['active']&&$d['role']!=='manager'&&DB::table('employees')->where('manager_id',$id)->exists())throw \Illuminate\Validation\ValidationException::withMessages(['role'=>'أعد تعيين الرئيس المباشر للمرؤوسين أولاً']);
  $data=\Illuminate\Support\Arr::only($d,['name','email','role','department_id','active']);
  if(!empty($d['password']))$data['password']=Hash::make($d['password']);
+ if(isset($data['password']) || (bool)$u->active !== (bool)$d['active'] || $u->email !== $d['email']) {
+ $data['auth_version']=(int)$u->auth_version+1;
+ DB::table('password_reset_tokens')->where('email',$u->email)->delete();
+ }
  $audit=\Illuminate\Support\Arr::except($data,['password']);$audit['password_reset']=isset($data['password']);$audit['job_title']=$d['job_title'];$audit['manager_id']=$manager;
  DB::table('account_audit')->insert(['actor_id'=>$r->user()->id,'user_id'=>$id,'changes'=>json_encode($audit,JSON_THROW_ON_ERROR),'created_at'=>now()]);
  DB::table('users')->where('id',$id)->update($data+['remember_token'=>null,'updated_at'=>now()]);

@@ -8,6 +8,7 @@ Route::post('/login',function(Request $request){
  $credentials=$request->validate(['email'=>'required|email','password'=>'required|string']);
  if(!Auth::attempt($credentials+['active'=>true])) return back()->withErrors(['email'=>'بيانات الدخول غير صحيحة'])->onlyInput('email');
  $request->session()->regenerate();
+ $request->session()->put('auth_version',(int)Auth::user()->auth_version);
  return redirect()->route('dashboard');
 })->middleware(['guest','throttle:5,1']);
 Route::get('/dashboard', App\Http\Controllers\DashboardController::class)->middleware('auth')->name('dashboard');
