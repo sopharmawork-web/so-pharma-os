@@ -48,3 +48,5 @@ Route::middleware('auth')->group(function(){Route::get('/clients',[\App\Http\Con
 Route::middleware('auth')->group(function(){Route::get('/partners',[\App\Http\Controllers\PartnerController::class,'index']);Route::post('/partners',[\App\Http\Controllers\PartnerController::class,'store']);Route::get('/partners/{id}',[\App\Http\Controllers\PartnerController::class,'show'])->whereNumber('id');Route::post('/partners/{id}/link',[\App\Http\Controllers\PartnerController::class,'link'])->whereNumber('id');});
 
 Route::middleware('auth')->group(function(){Route::get('/data-center',[\App\Http\Controllers\DataCenterController::class,'index']);Route::get('/data-center/{entity}/template',[\App\Http\Controllers\DataCenterController::class,'template']);Route::get('/data-center/{entity}/export',[\App\Http\Controllers\DataCenterController::class,'download']);Route::post('/data-center/preview',[\App\Http\Controllers\DataCenterController::class,'preview']);Route::post('/data-center/commit',[\App\Http\Controllers\DataCenterController::class,'commit']);});
+
+Route::get('/data-center/{entity}/xlsx',[\App\Http\Controllers\DataCenterController::class,'xlsx'])->middleware('auth');
