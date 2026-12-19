@@ -57,3 +57,6 @@ Eight sections: staff/performance, tasks/approvals, registration/R&D, manufactur
 
 ## Executive exception alerts
 Critical: immediate export issues, financial approval requests, delivery risk and security incidents. Important: daily report for overdue tasks, registration deficiencies and supplier delays. Normal: end-of-day completion and operational updates. Deduplicate until state changes or escalation threshold is crossed. Respect role visibility.
+
+## Global search
+Provide a basic global search in the shared authenticated layout for clients, contacts, factories, suppliers, products, services, projects, tasks, documents, employees and departments. Apply existing object-level authorization before matching or returning results, including counts and snippets. No external search service or Zoho integration.
