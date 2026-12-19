@@ -30,6 +30,21 @@ final class AccessTest extends TestCase {
   $this->from('/login')->post('/login',['email'=>$u->email,'password'=>'TestPassword123!'])->assertRedirect('/login')->assertSessionHasErrors('email');
   $this->assertGuest();
  }
+ public function test_employee_creation_password_minimum_and_audit():void {
+  $ceo=$this->account('ceo');
+  $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test']);
+  $data=['name'=>'New employee','email'=>'new@example.test','password'=>'Abc1234','role'=>'employee','department_id'=>$dept,'job_title'=>'Test'];
+  $this->actingAs($ceo)->from('/directory')->post('/directory/employees',$data)->assertSessionHasErrors('password');
+  $this->assertDatabaseMissing('users',['email'=>$data['email']]);
+  $data['password']='Abc12345';
+  $this->from('/directory')->post('/directory/employees',$data)->assertRedirect('/directory')->assertSessionHasNoErrors();
+  $id=DB::table('users')->where('email',$data['email'])->value('id');
+  $this->assertNotNull($id);
+  $audit=DB::table('account_audit')->where('user_id',$id)->where('actor_id',$ceo->id)->first();
+  $this->assertNotNull($audit);
+  $this->assertSame('account_created',json_decode($audit->changes,true)['event']);
+  $this->assertStringNotContainsString($data['password'],$audit->changes);
+ }
  public function test_ceo_can_render_core_pages():void {
   $this->actingAs($this->account('ceo'));
   foreach(['/dashboard','/tasks','/projects','/directory','/clients','/partners','/performance','/permissions','/automation','/recurring','/workflows','/data-center','/kpi','/approvals','/notifications'] as $path) $this->get($path)->assertOk();
