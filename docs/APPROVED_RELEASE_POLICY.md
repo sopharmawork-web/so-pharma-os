@@ -31,3 +31,6 @@ CEO selects employee and sets temporary password; invalidate all prior sessions,
 
 ## Offboarding
 Disable access immediately even with open obligations; retain historical records. CEO explicitly reassigns open tasks, projects, recurring tasks and direct reports, and pending approvals only to eligible replacements. Never automatically transfer financial approvals. Preserve completed attribution and audit each transfer. Show outstanding obligations to CEO. Do not delete accounts.
+
+## Leave delegation
+CEO approves eligible substitute, explicit task and permission scope, start/end dates. No automatic financial delegation. Expire access automatically; record actual actor. HR/executive assistant monitors leave. Preserve original attribution.
