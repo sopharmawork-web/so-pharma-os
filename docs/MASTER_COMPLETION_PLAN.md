@@ -31,3 +31,6 @@ Review existing code; implement gaps; run relevant automated tests and fix failu
 
 ## Initial evidence
 README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding modules/tests. Commit aaaf489f211a3f596970e46638a74cec01d81fc0 adds manual salary and advance inputs to approval form; authoritative payroll linkage remains to be verified. No new functional changes or successful test runs are asserted by this baseline.
+
+## Phase 03 progress — 2026-12-19
+- Added 23 parameterized financial authorization regression cases in tests/Unit/FinancialPermissionBoundaryTest.php (commit faca732f764eda9589d2f5b318349548ee94828d). File verified on main. GitHub Actions returned no push runs at verification time; execution remains unverified. Phase remains open.
