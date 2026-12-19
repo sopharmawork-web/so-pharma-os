@@ -60,3 +60,5 @@ Route::middleware('auth')->group(function(){Route::get('/payroll',[\App\Http\Con
 Route::post('/approvals/{id}/disburse',[\App\Http\Controllers\ApprovalController::class,'disburse'])->middleware('auth')->whereNumber('id');
 
 Route::middleware('auth')->post('/partners/{id}/update',[\App\Http\Controllers\PartnerController::class,'update'])->whereNumber('id');
+
+Route::middleware('auth')->group(function(){Route::post('/clients',[\App\Http\Controllers\ClientController::class,'store']);Route::post('/clients/{id}/update',[\App\Http\Controllers\ClientController::class,'update'])->whereNumber('id');});
