@@ -1,21 +1,154 @@
 <?php
+
 namespace App\Http\Controllers;
+
+use App\Models\Client;
+use App\Policies\ClientPolicy;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-final class ClientController {
- private function audit(Request $r,int $id,string $event,?object $before):void {DB::table('directory_audit')->insert(['client_id'=>$id,'actor_id'=>$r->user()->id,'event'=>$event,'before'=>$before?json_encode($before,JSON_THROW_ON_ERROR):null,'after'=>json_encode(DB::table('clients')->find($id),JSON_THROW_ON_ERROR),'created_at'=>now()]);}
- private function authorize(Request $r):void{abort_unless($r->user()->active&&$r->user()->role==='ceo',403);}
- private function visible(Request $r){$u=$r->user();abort_unless($u->active&&($u->role==='ceo'||$u->department_id),403);$q=DB::table('clients');if($u->role==='ceo')return $q;if($u->role==='manager')return $q->where('department_id',$u->department_id);return $q->whereIn('id',DB::table('tasks')->where('department_id',$u->department_id)->where(fn($q)=>$q->where('assignee_id',$u->id)->orWhere('reviewer_id',$u->id))->select('client_id'));}
- public function index(Request $r){$this->visible($r);$d=$r->validate(['search'=>'nullable|string|max:100','country'=>'nullable|string|max:100']);$clients=$this->visible($r)->when(!empty($d['search']),fn($q)=>$q->where('name','like','%'.$d['search'].'%'))->when(!empty($d['country']),fn($q)=>$q->where('country',$d['country']))->orderBy('name')->paginate(30)->withQueryString();return view('clients',['clients'=>$clients,'d'=>$d,'departments'=>DB::table('departments')->orderBy('name_ar')->get()]);}
- private function fields(Request $r,?int $id=null):array {
- $d=$r->validate(['name'=>'required|string|max:255','country'=>'nullable|string|max:100','email'=>'nullable|email|max:255','phone'=>'nullable|string|max:50','department_id'=>'required|exists:departments,id','active'=>'required|boolean']);
- $d['name']=trim($d['name']);
- $d['identity_key']=hash('sha256',json_encode([mb_strtolower(trim($d['name'])),mb_strtolower(trim($d['country']??'')),''],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
- if($d['name']==='' || DB::table('clients')->when($id!==null,fn($q)=>$q->where('id','<>',$id))->where('identity_key',$d['identity_key'])->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'اسم العميل مكرر أو غير صالح']);
- return $d;
- }
- public function store(Request $r){$this->authorize($r);try{DB::transaction(function()use($r){$id=DB::table('clients')->insertGetId($this->fields($r)+['created_at'=>now(),'updated_at'=>now()]);$this->audit($r,$id,'created',null);});}catch(\Illuminate\Database\UniqueConstraintViolationException $e){throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'الاسم مكرر']);}return back();}
- public function update(Request $r,int $id){$this->authorize($r);abort_unless(DB::table('clients')->where('id',$id)->exists(),404);try{DB::transaction(function()use($r,$id){$before=DB::table('clients')->lockForUpdate()->find($id);DB::table('clients')->where('id',$id)->update($this->fields($r,$id)+['updated_at'=>now()]);$this->audit($r,$id,'updated',$before);});}catch(\Illuminate\Database\UniqueConstraintViolationException $e){throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'الاسم مكرر']);}return back();}
- public function show(Request $r,int $id){$client=$this->visible($r)->find($id);abort_unless($client,404);$projects=DB::table('projects')->where('client_id',$id)->when($r->user()->role!=='ceo',fn($q)=>$q->where('department_id',$r->user()->department_id))->when(!in_array($r->user()->role,['ceo','manager']),fn($q)=>$q->whereIn('id',DB::table('tasks')->where('department_id',$r->user()->department_id)->where(fn($t)=>$t->where('assignee_id',$r->user()->id)->orWhere('reviewer_id',$r->user()->id))->select('project_id')))->orderByDesc('id')->limit(100)->get();$tasks=DB::table('tasks')->leftJoin('users','users.id','=','tasks.assignee_id')->where('client_id',$id)->when($r->user()->role!=='ceo',fn($q)=>$q->where('tasks.department_id',$r->user()->department_id))->when(!in_array($r->user()->role,['ceo','manager']),fn($q)=>$q->where(fn($t)=>$t->where('tasks.assignee_id',$r->user()->id)->orWhere('tasks.reviewer_id',$r->user()->id)))->select('tasks.*','users.name as assignee')->orderByDesc('tasks.id')->paginate(30);$followups=$r->user()->role!=='ceo'?collect():DB::table('client_followups')->join('users','users.id','=','client_followups.actor_id')->where('client_id',$id)->select('client_followups.*','users.name')->orderByDesc('client_followups.id')->limit(100)->get();$history=$r->user()->role!=='ceo'?collect():DB::table('directory_audit')->join('users','users.id','=','directory_audit.actor_id')->where('client_id',$id)->select('directory_audit.*','users.name as actor_name')->orderByDesc('directory_audit.id')->limit(100)->get();return view('client-profile',['client'=>$client,'projects'=>$projects,'tasks'=>$tasks,'followups'=>$followups,'history'=>$history,'departments'=>DB::table('departments')->orderBy('name_ar')->get()]);}
- public function followup(Request $r,int $id){$this->authorize($r);abort_unless(DB::table('clients')->where('id',$id)->where('active',true)->exists(),404);$d=$r->validate(['channel'=>'required|in:phone,email,whatsapp,meeting,other','note'=>'required|string|max:4000','next_date'=>'nullable|date_format:Y-m-d']);DB::table('client_followups')->insert($d+['client_id'=>$id,'actor_id'=>$r->user()->id,'created_at'=>now(),'updated_at'=>now()]);return back();}
+use Illuminate\Validation\ValidationException;
+
+final class ClientController
+{
+    private function policy(): ClientPolicy
+    {
+        return new ClientPolicy();
+    }
+
+    private function audit(Request $r, int $clientId, string $event, ?Client $before): void
+    {
+        DB::table('directory_audit')->insert([
+            'client_id' => $clientId,
+            'actor_id' => $r->user()->id,
+            'event' => $event,
+            'before' => $before ? json_encode($before, JSON_THROW_ON_ERROR) : null,
+            'after' => json_encode(Client::find($clientId), JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+        ]);
+    }
+
+    public function index(Request $r)
+    {
+        $user = $r->user();
+        abort_unless($this->policy()->view($user), 403);
+        $filters = $r->validate([
+            'search' => 'nullable|string|max:100',
+            'country' => 'nullable|string|max:100',
+        ]);
+        $clients = Client::query()->visibleTo($user)
+            ->when(!empty($filters['search']), fn ($q) => $q->where('name', 'like', '%'.$filters['search'].'%'))
+            ->when(!empty($filters['country']), fn ($q) => $q->where('country', $filters['country']))
+            ->orderBy('name')->paginate(30)->withQueryString();
+        return view('clients', [
+            'clients' => $clients, 'd' => $filters,
+            'departments' => DB::table('departments')->orderBy('name_ar')->get(),
+        ]);
+    }
+
+    private function fields(Request $r, ?int $excludingId = null): array
+    {
+        $data = $r->validate([
+            'name' => 'required|string|max:255',
+            'country' => 'nullable|string|max:100',
+            'email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:50',
+            'department_id' => 'required|exists:departments,id',
+            'active' => 'required|boolean',
+        ]);
+        $data['name'] = trim($data['name']);
+        $data['identity_key'] = hash('sha256', json_encode(
+            [mb_strtolower($data['name']), mb_strtolower(trim($data['country'] ?? '')), ''],
+            JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+        ));
+        $isDuplicate = Client::query()
+            ->when($excludingId !== null, fn ($q) => $q->where('id', '<>', $excludingId))
+            ->where('identity_key', $data['identity_key'])->exists();
+        if ($data['name'] === '' || $isDuplicate) {
+            throw ValidationException::withMessages(['name' => 'اسم العميل مكرر أو غير صالح']);
+        }
+        return $data;
+    }
+
+    public function store(Request $r)
+    {
+        abort_unless($this->policy()->manage($r->user()), 403);
+        try {
+            DB::transaction(function () use ($r) {
+                $client = Client::create($this->fields($r));
+                $this->audit($r, $client->id, 'created', null);
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            throw ValidationException::withMessages(['name' => 'الاسم مكرر']);
+        }
+        return back();
+    }
+
+    public function update(Request $r, int $id)
+    {
+        abort_unless($this->policy()->manage($r->user()), 403);
+        abort_unless(Client::where('id', $id)->exists(), 404);
+        try {
+            DB::transaction(function () use ($r, $id) {
+                $before = Client::lockForUpdate()->find($id);
+                abort_unless($before, 404);
+                Client::where('id', $id)->update($this->fields($r, $id));
+                $this->audit($r, $id, 'updated', $before);
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            throw ValidationException::withMessages(['name' => 'الاسم مكرر']);
+        }
+        return back();
+    }
+
+    public function show(Request $r, int $id)
+    {
+        $user = $r->user();
+        abort_unless($this->policy()->view($user), 403);
+        $client = Client::query()->visibleTo($user)->find($id);
+        abort_unless($client, 404);
+        $isCeoOrManager = in_array($user->role, ['ceo', 'manager'], true);
+        $projects = DB::table('projects')->where('client_id', $id)
+            ->when($user->role !== 'ceo', fn ($q) => $q->where('department_id', $user->department_id))
+            ->when(!$isCeoOrManager, fn ($q) => $q->whereIn('id', DB::table('tasks')
+                ->where('department_id', $user->department_id)
+                ->where(fn ($t) => $t->where('assignee_id', $user->id)->orWhere('reviewer_id', $user->id))
+                ->select('project_id')))
+            ->orderByDesc('id')->limit(100)->get();
+        $tasks = DB::table('tasks')->leftJoin('users', 'users.id', '=', 'tasks.assignee_id')
+            ->where('client_id', $id)
+            ->when($user->role !== 'ceo', fn ($q) => $q->where('tasks.department_id', $user->department_id))
+            ->when(!$isCeoOrManager, fn ($q) => $q->where(fn ($t) => $t
+                ->where('tasks.assignee_id', $user->id)->orWhere('tasks.reviewer_id', $user->id)))
+            ->select('tasks.*', 'users.name as assignee')->orderByDesc('tasks.id')->paginate(30);
+        $followups = $user->role !== 'ceo' ? collect() : DB::table('client_followups')
+            ->join('users', 'users.id', '=', 'client_followups.actor_id')
+            ->where('client_id', $id)->select('client_followups.*', 'users.name')
+            ->orderByDesc('client_followups.id')->limit(100)->get();
+        $history = $user->role !== 'ceo' ? collect() : DB::table('directory_audit')
+            ->join('users', 'users.id', '=', 'directory_audit.actor_id')
+            ->where('client_id', $id)->select('directory_audit.*', 'users.name as actor_name')
+            ->orderByDesc('directory_audit.id')->limit(100)->get();
+        return view('client-profile', [
+            'client' => $client, 'projects' => $projects, 'tasks' => $tasks,
+            'followups' => $followups, 'history' => $history,
+            'departments' => DB::table('departments')->orderBy('name_ar')->get(),
+        ]);
+    }
+
+    public function followup(Request $r, int $id)
+    {
+        abort_unless($this->policy()->manage($r->user()), 403);
+        abort_unless(Client::where('id', $id)->where('active', true)->exists(), 404);
+        $data = $r->validate([
+            'channel' => 'required|in:phone,email,whatsapp,meeting,other',
+            'note' => 'required|string|max:4000',
+            'next_date' => 'nullable|date_format:Y-m-d',
+        ]);
+        DB::table('client_followups')->insert($data + [
+            'client_id' => $id, 'actor_id' => $r->user()->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        return back();
+    }
 }
