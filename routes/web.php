@@ -52,3 +52,5 @@ Route::middleware('auth')->group(function(){Route::get('/data-center',[\App\Http
 Route::get('/data-center/{entity}/xlsx',[\App\Http\Controllers\DataCenterController::class,'xlsx'])->middleware('auth');
 
 Route::get('/data-center/operational/{entity}',[\App\Http\Controllers\DataCenterController::class,'operationalExport'])->middleware('auth');
+
+Route::post('/projects/{project}/close',[App\Http\Controllers\ProjectController::class,'close'])->middleware('auth')->whereNumber('project');
