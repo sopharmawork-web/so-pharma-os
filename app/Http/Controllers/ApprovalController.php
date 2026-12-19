@@ -7,8 +7,9 @@ final class ApprovalController {
  public const KINDS=['supplier_payment'=>'دفعة مورد','salary_advance_over_limit'=>'سلفة تتجاوز ثلث الراتب','salary_advance_within_limit'=>'سلفة في حدود ثلث الراتب','technical_release'=>'إفراج فني','design'=>'اعتماد تصميم','administrative'=>'اعتماد إداري'];
  public function index(Request $r){$u=$r->user();abort_unless($u->active,403);$q=DB::table('approval_gates')->join('tasks','tasks.id','=','approval_gates.task_id')->select('approval_gates.*','tasks.title');if($u->role!=='ceo')$q->where('approver_id',$u->id);return view('approvals',['gates'=>$q->orderByDesc('approval_gates.id')->paginate(30),'kinds'=>self::KINDS,'admin'=>$u->role==='ceo','tasks'=>$u->role==='ceo'?DB::table('tasks')->whereIn('status',['draft','assigned','in_progress','returned','submitted'])->get():collect(),'users'=>$u->role==='ceo'?DB::table('users')->where('active',true)->get():collect()]);}
  public function store(Request $r){
-  $u=$r->user();abort_unless($u->active&&$u->role==='ceo',403);
+  $u=$r->user();abort_unless($u->active&&in_array($u->role,['ceo','accountant'],true),403);
   $d=$r->validate(['task_id'=>'required|integer','kind'=>['required',Rule::in(array_keys(self::KINDS))],'approver_id'=>'required|integer','advance_amount'=>'required_if:kind,salary_advance_over_limit,salary_advance_within_limit|nullable|numeric|min:0.01|max:100000000|decimal:0,2']);
+  if($u->role==='accountant')abort_unless(in_array($d['kind'],['supplier_payment','salary_advance_over_limit','salary_advance_within_limit'],true),403);
   DB::transaction(function()use($u,$d){
    $t=DB::table('tasks')->lockForUpdate()->find($d['task_id']);
    $a=DB::table('users')->where('active',true)->find($d['approver_id']);
@@ -20,7 +21,8 @@ final class ApprovalController {
     $payroll=$employee?DB::table('approved_payroll')->where('employee_id',$employee->id)->where('period',now()->startOfMonth()->toDateString())->where('approved_at','<=',now())->lockForUpdate()->first():null;
     if(!$payroll||$payroll->monthly_salary<=0)throw \Illuminate\Validation\ValidationException::withMessages(['advance_amount'=>'لا يوجد راتب معتمد للموظف عن الشهر الحالي']);
     $amount=$d['advance_amount'];
-    $d['kind']=round((float)$amount*100)*3>round((float)$payroll->monthly_salary*100)?'salary_advance_over_limit':'salary_advance_within_limit';
+    $reserved=DB::table('financial_approval_audit')->where('payroll_id',$payroll->id)->where('event','created')->sum('advance_amount');
+    $d['kind']=(round((float)$amount*100)+round((float)$reserved*100))*3>round((float)$payroll->monthly_salary*100)?'salary_advance_over_limit':'salary_advance_within_limit';
    }
    abort_unless((new \App\Services\PermissionService)->allows($a,$d['kind']),403);
    $existing=DB::table('approval_gates')->where('task_id',$t->id);
