@@ -13,6 +13,27 @@ final class ProjectLifecycleTest extends TestCase {
  private function account(string $role,int $dept):User {
   return User::findOrFail(DB::table('users')->insertGetId(['name'=>$role,'email'=>uniqid().'@example.test','password'=>'unused-test-only','role'=>$role,'department_id'=>$dept,'active'=>true,'created_at'=>now(),'updated_at'=>now()]));
  }
+ public function test_department_lists_and_direct_actions_are_isolated():void {
+  $a=DB::table('departments')->insertGetId(['name_ar'=>'Dept A','name_en'=>'Dept A','active'=>true]);
+  $b=DB::table('departments')->insertGetId(['name_ar'=>'Dept B','name_en'=>'Dept B','active'=>true]);
+  $ceo=$this->account('ceo',$a);$manager=$this->account('manager',$a);$worker=$this->account('employee',$a);$peer=$this->account('employee',$a);$outsider=$this->account('employee',$b);$reviewer=$this->account('manager',$b);
+  $ids=[];
+  foreach([[$a,$worker,$manager,'Alpha'],[$b,$outsider,$reviewer,'Beta'],[$a,$peer,$manager,'Gamma']] as [$dept,$assignee,$review,$label]){
+   $client=DB::table('clients')->insertGetId(['name'=>$label.' Client','identity_key'=>hash('sha256',$label),'department_id'=>$dept]);
+   $project=DB::table('projects')->insertGetId(['title'=>$label.' Project','client_id'=>$client,'department_id'=>$dept,'owner_id'=>$ceo->id,'workflow_type'=>'registration','status'=>'active']);
+   $task=DB::table('tasks')->insertGetId(['title'=>$label.' Task','department_id'=>$dept,'project_id'=>$project,'client_id'=>$client,'assignee_id'=>$assignee->id,'reviewer_id'=>$review->id,'created_by'=>$ceo->id,'status'=>'assigned','priority'=>'normal','due_at'=>now()->addDay(),'created_at'=>now(),'updated_at'=>now()]);
+   $ids[$label]=[$project,$task,$client];
+  }
+  foreach(['/tasks'=>'Task','/projects'=>'Project'] as $path=>$noun){
+   $this->actingAs($manager)->get($path)->assertOk()->assertSee('Alpha '.$noun)->assertSee('Gamma '.$noun)->assertDontSee('Beta '.$noun);
+   $this->actingAs($worker)->get($path)->assertOk()->assertSee('Alpha '.$noun)->assertDontSee('Gamma '.$noun)->assertDontSee('Beta '.$noun);
+   $this->actingAs($ceo)->get($path)->assertOk()->assertSee('Alpha '.$noun)->assertSee('Beta '.$noun)->assertSee('Gamma '.$noun);
+  }
+  $this->actingAs($manager)->post('/projects/'.$ids['Beta'][0].'/close',['evidence'=>'Unauthorized'])->assertForbidden();
+  $this->actingAs($worker)->post('/projects/'.$ids['Gamma'][0].'/close',['evidence'=>'Unauthorized'])->assertForbidden();
+  $this->assertDatabaseHas('projects',['id'=>$ids['Beta'][0],'status'=>'active']);
+  $this->assertDatabaseHas('projects',['id'=>$ids['Gamma'][0],'status'=>'active']);
+ }
  public function test_workflow_enforces_dependencies_and_independent_approval():void {
   $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test','active'=>true]);
   $ceo=$this->account('ceo',$dept);$worker=$this->account('employee',$dept);$reviewer=$this->account('manager',$dept);
