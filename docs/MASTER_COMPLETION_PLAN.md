@@ -38,3 +38,10 @@ README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding mod
 - Verified GitHub Actions PHP checks run 233 (50489780827): completed successfully for commit faca732f764eda9589d2f5b318349548ee94828d. Financial permission regression suite passed CI; payroll linkage and audit remain open.
 
 - Payroll schema, controller, Arabic view and routes implemented; manual salary input removed. CI run 242 (50490295825) succeeded at 9f22f5ce1029fb57557163128943bac359419559. Added dedicated payroll authorization, validation and duplicate protection test at b44773430e6177851158a95136463c3dfd3be3c9; execution pending. Financial integration edge cases and full permission matrix still require verification; phase 03 remains open.
+
+## CEO-approved financial policy — 2026-12-19
+- Accountant may register and approve monthly payroll, prepare supplier payment requests and register advances.
+- Supplier payment approval is CEO-only.
+- Accountant may approve advances only up to one third of the employee's approved monthly salary in aggregate per month; exceeding that cumulative limit requires CEO approval. Prevent splitting requests and self-approval.
+- Disbursement only after approval; record request, approval, disbursement, actors and timestamps in protected audit records. Neither role may delete audit records.
+- This supersedes the provisional CEO-only payroll registry policy. Implementation and regression tests pending; phase 03 remains open.
