@@ -17,6 +17,17 @@ final class FinancialLifecycleTest extends TestCase {
  $supplier=DB::table('partners')->insertGetId(['name'=>'Test supplier','type'=>'supplier','active'=>true,'identity_key'=>hash('sha256','test-supplier')]);
  $data=['task_id'=>$task,'kind'=>'supplier_payment','approver_id'=>$accountant->id,'supplier_id'=>$supplier,'supplier_amount'=>'1250.50','supplier_reference'=>'INV-TEST'];
  $this->actingAs($accountant)->post('/approvals',$data)->assertForbidden();
+ $valid=$data;
+ $valid['approver_id']=$ceo->id;
+ foreach(['supplier_id','supplier_amount','supplier_reference'] as $field){
+ $missing=$valid;unset($missing[$field]);
+ $this->from('/approvals')->post('/approvals',$missing)->assertSessionHasErrors($field);
+ }
+ $this->post('/approvals',array_replace($valid,['supplier_amount'=>'0']))->assertSessionHasErrors('supplier_amount');
+ DB::table('partners')->where('id',$supplier)->update(['active'=>false]);
+ $this->post('/approvals',$valid)->assertStatus(422);
+ DB::table('partners')->where('id',$supplier)->update(['active'=>true]);
+ $this->assertDatabaseCount('approval_gates',0);
  $data['approver_id']=$ceo->id;
  $this->from('/approvals')->post('/approvals',$data)->assertRedirect('/approvals')->assertSessionHasNoErrors();
  $gate=DB::table('approval_gates')->where('task_id',$task)->first();
@@ -31,6 +42,9 @@ final class FinancialLifecycleTest extends TestCase {
  $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'approved','actor_id'=>$ceo->id]);
  $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'disbursed','actor_id'=>$accountant->id,'supplier_id'=>$supplier,'supplier_amount'=>1250.50,'supplier_reference'=>'INV-TEST']);
  $this->assertDatabaseCount('financial_approval_audit',3);
+ foreach(['created','approved','disbursed'] as $event){
+ $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>$event,'supplier_id'=>$supplier,'supplier_name'=>'Test supplier','supplier_amount'=>1250.50,'supplier_reference'=>'INV-TEST']);
+ }
  }
 
  public function test_cumulative_advance_limit_uses_approved_payroll():void {
