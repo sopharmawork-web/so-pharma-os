@@ -26,6 +26,23 @@ final class PermissionHierarchyTest extends TestCase {
  $this->assertSame($role==='accountant',$service->allows($u,'salary_advance_within_limit'));
  }
  }
+ public function test_financial_delegation_endpoint_enforces_role_and_ceo_authority():void {
+ $ceo=$this->user('ceo');$accountant=$this->user('accountant');
+ $data=['user_id'=>$accountant->id,'permission'=>'salary_advance_within_limit'];
+ $this->actingAs($accountant)->post('/permissions',$data)->assertForbidden();
+ $this->actingAs($ceo);
+ foreach(['employee','manager'] as $role){
+ $target=$this->user($role);
+ $this->post('/permissions',array_replace($data,['user_id'=>$target->id]))->assertStatus(422);
+ }
+ $this->assertDatabaseCount('permission_grants',0);
+ $this->from('/permissions')->post('/permissions',$data)->assertRedirect('/permissions')->assertSessionHasNoErrors();
+ $this->assertDatabaseHas('permission_grants',['user_id'=>$accountant->id,'permission'=>'salary_advance_within_limit','granted_by'=>$ceo->id]);
+ $id=DB::table('permission_grants')->where('user_id',$accountant->id)->value('id');
+ $this->actingAs($accountant)->post('/permissions/'.$id.'/revoke')->assertForbidden();
+ $this->actingAs($ceo)->post('/permissions/'.$id.'/revoke')->assertRedirect();
+ $this->assertFalse((new PermissionService)->allows($accountant,'salary_advance_within_limit'));
+ }
  public function test_grant_expiry_and_revocation():void {
  $ceo=$this->user('ceo');$u=$this->user('employee');$s=new PermissionService;
  $this->assertFalse($s->allows($u,'technical_release'));
