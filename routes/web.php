@@ -58,3 +58,5 @@ Route::post('/projects/{project}/close',[App\Http\Controllers\ProjectController:
 Route::middleware('auth')->group(function(){Route::get('/payroll',[\App\Http\Controllers\PayrollController::class,'index']);Route::post('/payroll',[\App\Http\Controllers\PayrollController::class,'store']);});
 
 Route::post('/approvals/{id}/disburse',[\App\Http\Controllers\ApprovalController::class,'disburse'])->middleware('auth')->whereNumber('id');
+
+Route::middleware('auth')->post('/partners/{id}/update',[\App\Http\Controllers\PartnerController::class,'update'])->whereNumber('id');
