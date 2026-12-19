@@ -31,4 +31,26 @@ final class FinancialLifecycleTest extends TestCase {
  $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'disbursed','actor_id'=>$accountant->id]);
  $this->assertDatabaseCount('financial_approval_audit',3);
  }
+
+ public function test_cumulative_advance_limit_uses_approved_payroll():void {
+ $ceo=$this->user('ceo');$accountant=$this->user('accountant');$employee=$this->user('employee');
+ $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test','created_at'=>now(),'updated_at'=>now()]);
+ $eid=DB::table('employees')->insertGetId(['user_id'=>$employee->id,'job_title'=>'Test','created_at'=>now(),'updated_at'=>now()]);
+ DB::table('permission_grants')->insert(['user_id'=>$accountant->id,'permission'=>'salary_advance_within_limit','granted_by'=>$ceo->id,'created_at'=>now(),'updated_at'=>now()]);
+ $tasks=[];
+ for($i=0;$i<2;$i++)$tasks[]=DB::table('tasks')->insertGetId(['title'=>'Advance test','department_id'=>$dept,'assignee_id'=>$employee->id,'reviewer_id'=>$ceo->id,'created_by'=>$ceo->id,'status'=>'submitted','created_at'=>now(),'updated_at'=>now()]);
+ $data=['task_id'=>$tasks[0],'kind'=>'salary_advance_within_limit','approver_id'=>$accountant->id,'advance_amount'=>'3000.00','monthly_salary'=>'999999'];
+ $this->actingAs($accountant)->from('/approvals')->post('/approvals',$data)->assertSessionHasErrors('advance_amount');
+ $this->post('/payroll',['employee_id'=>$eid,'period'=>now()->format('Y-m'),'monthly_salary'=>'9000'])->assertRedirect('/payroll');
+ $this->from('/approvals')->post('/approvals',$data)->assertRedirect('/approvals')->assertSessionHasNoErrors();
+ $gate=DB::table('approval_gates')->where('task_id',$tasks[0])->first();
+ $this->assertNotNull($gate);
+ $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'monthly_salary'=>9000,'advance_amount'=>3000]);
+ $this->post('/approvals/'.$gate->id,['evidence'=>'TEST'])->assertRedirect('/approvals');
+ $data['task_id']=$tasks[1];$data['advance_amount']='0.01';
+ $this->post('/approvals',$data)->assertForbidden();
+ $data['approver_id']=$ceo->id;
+ $this->from('/approvals')->post('/approvals',$data)->assertRedirect('/approvals')->assertSessionHasNoErrors();
+ $this->assertDatabaseHas('approval_gates',['task_id'=>$tasks[1],'kind'=>'salary_advance_over_limit','approver_id'=>$ceo->id]);
+ }
 }
