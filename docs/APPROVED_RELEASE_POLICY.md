@@ -51,3 +51,6 @@ Employee may update own photo, phone and password only. Official email, job, dep
 
 ## Employee dashboard
 Show today's, overdue, upcoming and returned tasks with reasons, assigned projects, own monthly performance, notifications and instructions, own leave/advance requests and approval status, and authorized work attachments. Hide unauthorized modules; enforce access on server as well as UI.
+
+## CEO dashboard
+Eight sections: staff/performance, tasks/approvals, registration/R&D, manufacturing, export, clients, financial approvals, executive reports. Urgent decisions and exceptions at top. Keep V1 operational rather than ERP.
