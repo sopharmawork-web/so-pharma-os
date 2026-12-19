@@ -43,6 +43,25 @@ final class PermissionHierarchyTest extends TestCase {
  $this->actingAs($ceo)->post('/permissions/'.$id.'/revoke')->assertRedirect();
  $this->assertFalse((new PermissionService)->allows($accountant,'salary_advance_within_limit'));
  }
+ public function test_operational_delegations_are_separate_and_audited():void {
+ $ceo=$this->user('ceo');$service=new PermissionService;
+ $kinds=['technical_release','design','administrative'];
+ foreach($kinds as $kind){
+ $target=$this->user('employee');
+ $this->actingAs($target)->post('/permissions',['user_id'=>$target->id,'permission'=>$kind])->assertForbidden();
+ $this->actingAs($ceo)->from('/permissions')->post('/permissions',['user_id'=>$target->id,'permission'=>$kind,'days'=>30])->assertRedirect('/permissions')->assertSessionHasNoErrors();
+ foreach($kinds as $other)$this->assertSame($kind===$other,$service->allows($target,$other));
+ $this->assertFalse($service->allows($target,'supplier_payment'));
+ $id=DB::table('permission_grants')->where('user_id',$target->id)->value('id');
+ $this->post('/permissions/'.$id.'/revoke')->assertRedirect();
+ $this->post('/permissions/'.$id.'/revoke')->assertRedirect();
+ $this->assertFalse($service->allows($target,$kind));
+ $audit=DB::table('account_audit')->where('user_id',$target->id)->where('actor_id',$ceo->id)->orderBy('id')->get();
+ $this->assertCount(2,$audit);
+ $this->assertSame($kind,json_decode($audit[0]->changes,true)['permission_granted']);
+ $this->assertSame($kind,json_decode($audit[1]->changes,true)['permission_revoked']);
+ }
+ }
  public function test_grant_expiry_and_revocation():void {
  $ceo=$this->user('ceo');$u=$this->user('employee');$s=new PermissionService;
  $this->assertFalse($s->allows($u,'technical_release'));
