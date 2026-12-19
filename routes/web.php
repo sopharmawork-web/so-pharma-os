@@ -72,3 +72,10 @@ Route::middleware('auth')->group(function(){
 });
 
 Route::post('/catalog/{id}/link',[\App\Http\Controllers\CatalogController::class,'link'])->middleware('auth')->whereNumber('id');
+
+Route::middleware(['guest','throttle:5,1'])->group(function(){
+ Route::get('/forgot-password',fn()=>view('password-recovery'))->name('password.request');
+ Route::post('/forgot-password',[\App\Http\Controllers\PasswordRecoveryController::class,'send'])->name('password.email');
+ Route::get('/reset-password/{token}',fn(string $token)=>view('password-recovery',['token'=>$token]))->name('password.reset');
+ Route::post('/reset-password',[\App\Http\Controllers\PasswordRecoveryController::class,'reset'])->name('password.update');
+});
