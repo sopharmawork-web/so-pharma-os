@@ -28,3 +28,6 @@ Use info@sopharmaegypt.com as the system sender for password recovery, email not
 
 ## Password reset details
 CEO selects employee and sets temporary password; invalidate all prior sessions, require password change on next login, audit reset without secrets. Self-service email reset token expires after 30 minutes and is single-use. Verify both paths before deployment.
+
+## Offboarding
+Disable access immediately even with open obligations; retain historical records. CEO explicitly reassigns open tasks, projects, recurring tasks and direct reports, and pending approvals only to eligible replacements. Never automatically transfer financial approvals. Preserve completed attribution and audit each transfer. Show outstanding obligations to CEO. Do not delete accounts.
