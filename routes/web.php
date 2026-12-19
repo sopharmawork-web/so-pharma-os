@@ -56,3 +56,5 @@ Route::get('/data-center/operational/{entity}',[\App\Http\Controllers\DataCenter
 Route::post('/projects/{project}/close',[App\Http\Controllers\ProjectController::class,'close'])->middleware('auth')->whereNumber('project');
 
 Route::middleware('auth')->group(function(){Route::get('/payroll',[\App\Http\Controllers\PayrollController::class,'index']);Route::post('/payroll',[\App\Http\Controllers\PayrollController::class,'store']);});
+
+Route::post('/approvals/{id}/disburse',[\App\Http\Controllers\ApprovalController::class,'disburse'])->middleware('auth')->whereNumber('id');
