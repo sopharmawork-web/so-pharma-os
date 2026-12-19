@@ -18,14 +18,14 @@ final class ApprovalController {
    if($advance){
     $employee=DB::table('employees')->where('user_id',$t->assignee_id)->first();
     $payroll=$employee?DB::table('approved_payroll')->where('employee_id',$employee->id)->where('period',now()->startOfMonth()->toDateString())->where('approved_at','<=',now())->lockForUpdate()->first():null;
-    if(!$payroll||$payroll->monthly_salary<=0)throw \\Illuminate\\Validation\\ValidationException::withMessages(['advance_amount'=>'لا يوجد راتب معتمد للموظف عن الشهر الحالي']);
+    if(!$payroll||$payroll->monthly_salary<=0)throw \Illuminate\Validation\ValidationException::withMessages(['advance_amount'=>'لا يوجد راتب معتمد للموظف عن الشهر الحالي']);
     $amount=$d['advance_amount'];
     $d['kind']=round((float)$amount*100)*3>round((float)$payroll->monthly_salary*100)?'salary_advance_over_limit':'salary_advance_within_limit';
    }
-   abort_unless((new \\App\\Services\\PermissionService)->allows($a,$d['kind']),403);
+   abort_unless((new \App\Services\PermissionService)->allows($a,$d['kind']),403);
    $existing=DB::table('approval_gates')->where('task_id',$t->id);
    if($advance)$existing->whereIn('kind',['salary_advance_over_limit','salary_advance_within_limit']);else $existing->where('kind',$d['kind']);
-   if($existing->exists())throw \\Illuminate\\Validation\\ValidationException::withMessages(['kind'=>'الاعتماد موجود بالفعل']);
+   if($existing->exists())throw \Illuminate\Validation\ValidationException::withMessages(['kind'=>'الاعتماد موجود بالفعل']);
    unset($d['advance_amount']);
    $id=DB::table('approval_gates')->insertGetId($d+['created_by'=>$u->id,'created_at'=>now(),'updated_at'=>now()]);
    if($advance||$d['kind']==='supplier_payment')DB::table('financial_approval_audit')->insert(['approval_gate_id'=>$id,'actor_id'=>$u->id,'payroll_id'=>$payroll?->id,'event'=>'created','kind'=>$d['kind'],'advance_amount'=>$amount,'monthly_salary'=>$payroll?->monthly_salary,'created_at'=>now()]);
@@ -36,7 +36,7 @@ final class ApprovalController {
   DB::transaction(function()use($u,$id,$d){
    $g=DB::table('approval_gates')->find($id);abort_unless($g,404);
    $t=DB::table('tasks')->lockForUpdate()->find($g->task_id);$g=DB::table('approval_gates')->lockForUpdate()->find($id);
-   abort_unless($g->approver_id==$u->id&&$t->assignee_id!=$u->id&&(new \\App\\Services\\PermissionService)->allows($u,$g->kind),403);
+   abort_unless($g->approver_id==$u->id&&$t->assignee_id!=$u->id&&(new \App\Services\PermissionService)->allows($u,$g->kind),403);
    abort_unless(!$g->approved_at&&$t->status==='submitted',422);
    $advance=in_array($g->kind,['salary_advance_over_limit','salary_advance_within_limit'],true);
    if($advance||$g->kind==='supplier_payment'){
