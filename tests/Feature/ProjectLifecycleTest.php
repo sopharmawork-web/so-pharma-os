@@ -36,7 +36,8 @@ final class ProjectLifecycleTest extends TestCase {
   $this->actingAs($ceo)->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertStatus(422);
   $this->assertNull(DB::table('approval_gates')->find($gate)->approved_at);
   DB::table('approval_gates')->where('id',$gate)->delete();
-  $this->post('/approvals',['task_id'=>$first,'kind'=>'supplier_payment','approver_id'=>$ceo->id])->assertRedirect()->assertSessionHasNoErrors();
+  $supplier=DB::table('partners')->insertGetId(['name'=>'Test supplier','type'=>'supplier','active'=>true,'identity_key'=>hash('sha256','test-supplier')]);
+  $this->post('/approvals',['task_id'=>$first,'kind'=>'supplier_payment','approver_id'=>$ceo->id,'supplier_id'=>$supplier,'supplier_amount'=>'100','supplier_reference'=>'INV-TEST'])->assertRedirect()->assertSessionHasNoErrors();
   $gate=DB::table('approval_gates')->where('task_id',$first)->where('kind','supplier_payment')->value('id');
   $this->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertRedirect();
   $this->assertNotNull(DB::table('approval_gates')->find($gate)->approved_at);

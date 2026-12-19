@@ -14,7 +14,8 @@ final class FinancialLifecycleTest extends TestCase {
  $ceo=$this->user('ceo');$accountant=$this->user('accountant');$employee=$this->user('employee');
  $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test','created_at'=>now(),'updated_at'=>now()]);
  $task=DB::table('tasks')->insertGetId(['title'=>'Payment test','department_id'=>$dept,'assignee_id'=>$employee->id,'reviewer_id'=>$ceo->id,'created_by'=>$ceo->id,'status'=>'submitted','created_at'=>now(),'updated_at'=>now()]);
- $data=['task_id'=>$task,'kind'=>'supplier_payment','approver_id'=>$accountant->id];
+ $supplier=DB::table('partners')->insertGetId(['name'=>'Test supplier','type'=>'supplier','active'=>true,'identity_key'=>hash('sha256','test-supplier')]);
+ $data=['task_id'=>$task,'kind'=>'supplier_payment','approver_id'=>$accountant->id,'supplier_id'=>$supplier,'supplier_amount'=>'1250.50','supplier_reference'=>'INV-TEST'];
  $this->actingAs($accountant)->post('/approvals',$data)->assertForbidden();
  $data['approver_id']=$ceo->id;
  $this->from('/approvals')->post('/approvals',$data)->assertRedirect('/approvals')->assertSessionHasNoErrors();
@@ -28,7 +29,7 @@ final class FinancialLifecycleTest extends TestCase {
  $this->actingAs($accountant)->from('/approvals')->post($url.'/disburse',['reference'=>'TEST'])->assertRedirect('/approvals');
  $this->post($url.'/disburse',['reference'=>'TEST'])->assertStatus(422);
  $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'approved','actor_id'=>$ceo->id]);
- $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'disbursed','actor_id'=>$accountant->id]);
+ $this->assertDatabaseHas('financial_approval_audit',['approval_gate_id'=>$gate->id,'event'=>'disbursed','actor_id'=>$accountant->id,'supplier_id'=>$supplier,'supplier_amount'=>1250.50,'supplier_reference'=>'INV-TEST']);
  $this->assertDatabaseCount('financial_approval_audit',3);
  }
 
