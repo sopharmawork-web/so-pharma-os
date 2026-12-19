@@ -37,3 +37,5 @@ CEO approves eligible substitute, explicit task and permission scope, start/end 
 
 ## Monthly performance
 Default score out of 100: timeliness 40%, quality 30%, completion 20%, direct manager assessment 10%. Exclude externally caused delays only after authorized approval. CEO may configure weights per job function. Preserve historical scores and weight versions. Missing evidence must not be silently treated as zero or full marks.
+
+Performance bands: >=90 excellent, >=80 very good, >=70 good, >=60 acceptable, below 60 poor. Employee sees own score and reasons; manager direct reports; HR/executive assistant all employee scores; CEO all employees, departments and monthly comparisons. No automatic financial rewards or deductions.
