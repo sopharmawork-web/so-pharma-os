@@ -62,3 +62,11 @@ Route::post('/approvals/{id}/disburse',[\App\Http\Controllers\ApprovalController
 Route::middleware('auth')->post('/partners/{id}/update',[\App\Http\Controllers\PartnerController::class,'update'])->whereNumber('id');
 
 Route::middleware('auth')->group(function(){Route::post('/clients',[\App\Http\Controllers\ClientController::class,'store']);Route::post('/clients/{id}/update',[\App\Http\Controllers\ClientController::class,'update'])->whereNumber('id');});
+
+Route::middleware('auth')->group(function(){
+ Route::get('/catalog',[\App\Http\Controllers\CatalogController::class,'index']);
+ Route::post('/catalog',[\App\Http\Controllers\CatalogController::class,'store']);
+ Route::get('/catalog/{id}',[\App\Http\Controllers\CatalogController::class,'show'])->whereNumber('id');
+ Route::post('/catalog/{id}/update',[\App\Http\Controllers\CatalogController::class,'update'])->whereNumber('id');
+ Route::post('/catalog/{id}/prices',[\App\Http\Controllers\CatalogController::class,'price'])->whereNumber('id');
+});
