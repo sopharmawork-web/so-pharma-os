@@ -36,3 +36,5 @@ README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding mod
 - Added 23 parameterized financial authorization regression cases in tests/Unit/FinancialPermissionBoundaryTest.php (commit faca732f764eda9589d2f5b318349548ee94828d). File verified on main. GitHub Actions returned no push runs at verification time; execution remains unverified. Phase remains open.
 
 - Verified GitHub Actions PHP checks run 233 (50489780827): completed successfully for commit faca732f764eda9589d2f5b318349548ee94828d. Financial permission regression suite passed CI; payroll linkage and audit remain open.
+
+- Payroll schema, controller, Arabic view and routes implemented; manual salary input removed. CI run 242 (50490295825) succeeded at 9f22f5ce1029fb57557163128943bac359419559. Added dedicated payroll authorization, validation and duplicate protection test at b44773430e6177851158a95136463c3dfd3be3c9; execution pending. Financial integration edge cases and full permission matrix still require verification; phase 03 remains open.
