@@ -36,3 +36,5 @@ Route::post('/projects/{project}/generate',[App\Http\Controllers\ProjectControll
 Route::middleware('auth')->group(function(){Route::get('/automation',[\App\Http\Controllers\AutomationController::class,'index']);Route::post('/automation',[\App\Http\Controllers\AutomationController::class,'store']);});
 
 Route::middleware('auth')->group(function(){Route::get('/approvals',[\App\Http\Controllers\ApprovalController::class,'index']);Route::post('/approvals',[\App\Http\Controllers\ApprovalController::class,'store']);Route::post('/approvals/{id}',[\App\Http\Controllers\ApprovalController::class,'approve']);});
+
+Route::middleware('auth')->group(function(){Route::get('/permissions',[\App\Http\Controllers\PermissionController::class,'index']);Route::post('/permissions',[\App\Http\Controllers\PermissionController::class,'store']);Route::post('/permissions/{id}/revoke',[\App\Http\Controllers\PermissionController::class,'revoke']);});
