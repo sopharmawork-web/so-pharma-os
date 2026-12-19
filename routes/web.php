@@ -32,3 +32,5 @@ Route::get('/performance', App\Http\Controllers\PerformanceController::class)->m
 Route::middleware('auth')->group(function(){Route::get('/projects',[App\Http\Controllers\ProjectController::class,'index']);Route::post('/projects',[App\Http\Controllers\ProjectController::class,'store']);});
 
 Route::post('/projects/{project}/generate',[App\Http\Controllers\ProjectController::class,'generate'])->middleware('auth');
+
+Route::middleware('auth')->group(function(){Route::get('/automation',[\App\Http\Controllers\AutomationController::class,'index']);Route::post('/automation',[\App\Http\Controllers\AutomationController::class,'store']);});
