@@ -25,3 +25,6 @@ Implement approved role matrix separately. Verify authentication, permissions, r
 
 ## Approved email sender
 Use info@sopharmaegypt.com as the system sender for password recovery, email notifications and reports. Configure SMTP credentials privately on hosting; never commit secrets. Verify sender authorization and test delivery before launch.
+
+## Password reset details
+CEO selects employee and sets temporary password; invalidate all prior sessions, require password change on next login, audit reset without secrets. Self-service email reset token expires after 30 minutes and is single-use. Verify both paths before deployment.
