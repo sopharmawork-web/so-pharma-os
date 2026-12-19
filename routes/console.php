@@ -10,3 +10,6 @@ Artisan::command('sopharma:create-admin',function(){
  DB::table('users')->insert(['name'=>$name,'email'=>$email,'password'=>Hash::make($password),'role'=>'ceo','active'=>true,'created_at'=>now(),'updated_at'=>now()]);
  $this->info('CEO account created');return 0;
 });
+
+Artisan::command('sopharma:automation',function(){$this->info('Notifications: '.(new \App\Services\AutomationEngine)->run());});
+\Illuminate\Support\Facades\Schedule::command('sopharma:automation')->everyFifteenMinutes()->withoutOverlapping();
