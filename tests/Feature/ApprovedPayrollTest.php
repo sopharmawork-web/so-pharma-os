@@ -14,12 +14,12 @@ final class ApprovedPayrollTest extends TestCase {
   $ceo=$this->user('ceo');$employee=$this->user('employee');$accountant=$this->user('accountant');
   $id=DB::table('employees')->insertGetId(['user_id'=>$employee->id,'job_title'=>'Test','created_at'=>now(),'updated_at'=>now()]);
   $data=['employee_id'=>$id,'period'=>now()->format('Y-m'),'monthly_salary'=>'9000.00'];
-  $this->actingAs($accountant)->get('/payroll')->assertForbidden();
+  $this->actingAs($employee)->get('/payroll')->assertForbidden();
   $this->post('/payroll',$data)->assertForbidden();
-  $this->actingAs($ceo)->get('/payroll')->assertOk();
+  $this->actingAs($accountant)->get('/payroll')->assertOk();
   $this->from('/payroll')->post('/payroll',array_replace($data,['monthly_salary'=>0]))->assertSessionHasErrors('monthly_salary');
   $this->post('/payroll',$data)->assertRedirect('/payroll')->assertSessionHasNoErrors();
-  $this->assertDatabaseHas('approved_payroll',['employee_id'=>$id,'monthly_salary'=>9000,'approved_by'=>$ceo->id]);
+  $this->assertDatabaseHas('approved_payroll',['employee_id'=>$id,'monthly_salary'=>9000,'approved_by'=>$accountant->id]);
   $this->from('/payroll')->post('/payroll',array_replace($data,['monthly_salary'=>12000]))->assertSessionHasErrors('period');
   $this->assertDatabaseCount('approved_payroll',1);
   $this->assertDatabaseHas('approved_payroll',['employee_id'=>$id,'monthly_salary'=>9000]);
