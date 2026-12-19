@@ -14,14 +14,12 @@ class DirectoryController {
  $d=$r->validate(['name'=>'required|string|max:255','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($id)],'role'=>'required|in:employee,manager,hr,accountant','department_id'=>['required',Rule::exists('departments','id')->where('active',true)],'job_title'=>'required|string|max:255','manager_id'=>['nullable',Rule::exists('users','id')->where('active',true)->whereIn('role',['ceo','manager'])],'active'=>'required|boolean','password'=>'nullable|string|min:8|max:72']);
  DB::transaction(function()use($id,$d,$r){
  $u=DB::table('users')->lockForUpdate()->find($id);abort_unless($u&&$u->role!=='ceo'&&DB::table('employees')->where('user_id',$id)->exists(),404);
- if(!$d['active']&&DB::table('tasks')->whereNotIn('status',['closed','cancelled'])->where(fn($q)=>$q->where('assignee_id',$id)->orWhere('reviewer_id',$id))->exists())throw \Illuminate\Validation\ValidationException::withMessages(['active'=>'أعد توزيع المهام المفتوحة قبل تعطيل الحساب']);
  $manager=$d['manager_id']??null;
  if(array_key_exists('manager_id',$d)){
  $seen=[$id];$cursor=$manager;
  while($cursor!==null){if(in_array((int)$cursor,$seen,true))throw \Illuminate\Validation\ValidationException::withMessages(['manager_id'=>'لا يسمح بتسلسل إداري دائري']);$seen[]=(int)$cursor;$cursor=DB::table('employees')->where('user_id',$cursor)->value('manager_id');}
  }else{$manager=DB::table('employees')->where('user_id',$id)->value('manager_id');}
- if((!$d['active']||$d['role']!=='manager')&&DB::table('employees')->where('manager_id',$id)->exists())throw \Illuminate\Validation\ValidationException::withMessages(['role'=>'أعد تعيين الرئيس المباشر للمرؤوسين أولاً']);
- if(!$d['active']&&(DB::table('projects')->where('owner_id',$id)->where('status','active')->exists()||DB::table('approval_gates')->where('approver_id',$id)->whereNull('approved_at')->exists()||DB::table('recurring_tasks')->where('active',true)->where(fn($q)=>$q->where('assignee_id',$id)->orWhere('reviewer_id',$id))->exists()))throw \Illuminate\Validation\ValidationException::withMessages(['active'=>'أعد توزيع المشروعات والاعتمادات والمهام الدورية أولاً']);
+ if($d['active']&&$d['role']!=='manager'&&DB::table('employees')->where('manager_id',$id)->exists())throw \Illuminate\Validation\ValidationException::withMessages(['role'=>'أعد تعيين الرئيس المباشر للمرؤوسين أولاً']);
  $data=\Illuminate\Support\Arr::only($d,['name','email','role','department_id','active']);
  if(!empty($d['password']))$data['password']=Hash::make($d['password']);
  $audit=\Illuminate\Support\Arr::except($data,['password']);$audit['password_reset']=isset($data['password']);$audit['job_title']=$d['job_title'];$audit['manager_id']=$manager;
