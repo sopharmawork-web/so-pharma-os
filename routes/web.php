@@ -80,3 +80,8 @@ Route::middleware(['guest','throttle:5,1'])->group(function(){
  Route::get('/reset-password/{token}',fn(string $token)=>view('password-recovery',['token'=>$token]))->name('password.reset');
  Route::post('/reset-password',[\App\Http\Controllers\PasswordRecoveryController::class,'reset'])->name('password.update');
 });
+
+Route::middleware('auth')->group(function(){
+ Route::get('/change-password',fn()=>view('change-password'))->name('password.change');
+ Route::post('/change-password',[App\Http\Controllers\ChangePasswordController::class,'update'])->middleware('throttle:5,1')->name('password.change.update');
+});

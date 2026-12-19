@@ -15,7 +15,7 @@ final class PasswordRecoveryController {
  $status=Password::reset($d+['active'=>true],function(User $u,string $password){
  DB::transaction(function()use($u,$password){
  $locked=User::query()->lockForUpdate()->findOrFail($u->id);
- $locked->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60),'auth_version'=>(int)$locked->auth_version+1])->save();
+ $locked->forceFill(['password'=>Hash::make($password),'remember_token'=>Str::random(60),'must_change_password'=>false,'auth_version'=>(int)$locked->auth_version+1])->save();
  DB::table('account_audit')->insert(['actor_id'=>$u->id,'user_id'=>$u->id,'changes'=>json_encode(['event'=>'password_recovered'],JSON_THROW_ON_ERROR),'created_at'=>now()]);
  });
  });
