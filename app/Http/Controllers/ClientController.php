@@ -10,6 +10,7 @@ final class ClientController {
  $d=$r->validate(['name'=>'required|string|max:255','country'=>'nullable|string|max:100','email'=>'nullable|email|max:255','phone'=>'nullable|string|max:50','department_id'=>'required|exists:departments,id','active'=>'required|boolean']);
  $d['name']=trim($d['name']);
  if($d['name']==='' || DB::table('clients')->when($id!==null,fn($q)=>$q->where('id','<>',$id))->whereRaw('LOWER(name) = LOWER(?)',[$d['name']])->where('country',$d['country']??null)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['name'=>'اسم العميل مكرر أو غير صالح']);
+ $d['identity_key']=hash('sha256',json_encode([mb_strtolower(trim($d['name'])),mb_strtolower(trim($d['country']??'')),''],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
  return $d;
  }
  public function store(Request $r){$this->authorize($r);DB::transaction(function()use($r){$id=DB::table('clients')->insertGetId($this->fields($r)+['created_at'=>now(),'updated_at'=>now()]);$this->audit($r,$id,'created',null);});return back();}
