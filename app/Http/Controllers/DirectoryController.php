@@ -30,5 +30,5 @@ class DirectoryController {
  DB::table('employees')->where('user_id',$id)->update(['job_title'=>$d['job_title'],'manager_id'=>$manager,'updated_at'=>now()]);
  });return back();
  }
- public function client(Request $r){$this->authorize($r);$d=$r->validate(['name'=>'required|string|max:255','country'=>'nullable|string|max:100','email'=>'nullable|email|max:255','phone'=>'nullable|string|max:50','department_id'=>'required|exists:departments,id']);DB::table('clients')->insert($d+['created_at'=>now(),'updated_at'=>now()]);return back();}
+ public function client(Request $r){$this->authorize($r);$d=$r->validate(['name'=>'required|string|max:255','country'=>'nullable|string|max:100','email'=>'nullable|email|max:255','phone'=>'nullable|string|max:50','department_id'=>'required|exists:departments,id']);$r->merge(['active'=>1]);return app(ClientController::class)->store($r);}
 }
