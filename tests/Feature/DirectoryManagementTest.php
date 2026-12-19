@@ -55,6 +55,6 @@ final class DirectoryManagementTest extends TestCase {
  $this->get('/clients/'.$one)->assertNotFound();
  $this->actingAs($ceo)->get('/clients/'.$two)->assertOk();
  DB::table('users')->where('id',$manager->id)->update(['active'=>false]);$manager->refresh();
- $this->actingAs($manager)->get('/clients')->assertForbidden();
+ $this->actingAs($manager)->get('/clients')->assertRedirect(route('login'));$this->assertGuest();
  }
 }
