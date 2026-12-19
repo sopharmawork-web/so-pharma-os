@@ -22,3 +22,6 @@ Password recovery via expiring single-use email link and CEO administrative rese
 
 ## Release gates
 Implement approved role matrix separately. Verify authentication, permissions, reports, backups, WhatsApp and UI on staging. Do not claim implementation from this document. No production deployment until hosting compatibility and acceptance gates pass.
+
+## Approved email sender
+Use info@sopharmaegypt.com as the system sender for password recovery, email notifications and reports. Configure SMTP credentials privately on hosting; never commit secrets. Verify sender authorization and test delivery before launch.
