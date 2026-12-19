@@ -18,6 +18,14 @@ final class PermissionHierarchyTest extends TestCase {
  $this->assertTrue($service->allows($ceo,$p));$this->assertFalse($service->allows($accountant,$p));
  }
  }
+ public function test_advance_grant_cannot_override_financial_role_boundary():void {
+ $ceo=$this->user('ceo');$service=new PermissionService;
+ foreach(['employee','manager','accountant'] as $role){
+ $u=$this->user($role);
+ DB::table('permission_grants')->insert(['user_id'=>$u->id,'permission'=>'salary_advance_within_limit','granted_by'=>$ceo->id,'created_at'=>now(),'updated_at'=>now()]);
+ $this->assertSame($role==='accountant',$service->allows($u,'salary_advance_within_limit'));
+ }
+ }
  public function test_grant_expiry_and_revocation():void {
  $ceo=$this->user('ceo');$u=$this->user('employee');$s=new PermissionService;
  $this->assertFalse($s->allows($u,'technical_release'));
