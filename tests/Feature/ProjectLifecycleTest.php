@@ -1,0 +1,46 @@
+<?php
+namespace Tests\Feature;
+use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use App\Services\{ProjectWorkflowService,TaskTransitionService,WorkflowCatalog};
+use App\Domain\Tasks\TaskStatus as S;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Auth\Access\AuthorizationException;
+final class ProjectLifecycleTest extends TestCase {
+ use RefreshDatabase;
+ private function account(string $role,int $dept):User {
+  return User::findOrFail(DB::table('users')->insertGetId(['name'=>$role,'email'=>uniqid().'@example.test','password'=>'unused-test-only','role'=>$role,'department_id'=>$dept,'active'=>true,'created_at'=>now(),'updated_at'=>now()]));
+ }
+ public function test_workflow_enforces_dependencies_and_independent_approval():void {
+  $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test','active'=>true]);
+  $ceo=$this->account('ceo',$dept);$worker=$this->account('employee',$dept);$reviewer=$this->account('manager',$dept);
+  $client=DB::table('clients')->insertGetId(['name'=>'Test client','department_id'=>$dept]);
+  $project=DB::table('projects')->insertGetId(['title'=>'Test project','client_id'=>$client,'department_id'=>$dept,'owner_id'=>$ceo->id,'workflow_type'=>'registration','status'=>'active']);
+  $titles=(new WorkflowCatalog)->steps('registration');
+  $steps=array_fill(0,count($titles),['assignee_id'=>$worker->id,'reviewer_id'=>$reviewer->id,'due_at'=>'2027-01-10 12:00']);
+  (new ProjectWorkflowService)->generate($ceo,$project,$steps);
+  $tasks=DB::table('tasks')->where('project_id',$project)->orderBy('id')->get();
+  $this->assertCount(count($titles),$tasks);
+  $this->assertDatabaseCount('task_dependencies',count($titles)-1);
+  $this->assertDatabaseCount('employee_notifications',1);
+  $svc=new TaskTransitionService;
+  try{$svc->execute($worker,$tasks[1]->id,S::InProgress);$this->fail('Blocked task started');}catch(ValidationException $e){$this->assertArrayHasKey('status',$e->errors());}
+  $first=$tasks[0]->id;
+  $svc->execute($worker,$first,S::InProgress);
+  $svc->execute($worker,$first,S::Submitted,'Evidence');
+  try{$svc->execute($worker,$first,S::Approved);$this->fail('Self approval allowed');}catch(AuthorizationException $e){$this->assertTrue(true);}
+  $gate=DB::table('approval_gates')->insertGetId(['task_id'=>$first,'kind'=>'supplier_payment','approver_id'=>$ceo->id,'created_by'=>$ceo->id]);
+  try{$svc->execute($reviewer,$first,S::Approved);$this->fail('Missing gate ignored');}catch(ValidationException $e){$this->assertArrayHasKey('status',$e->errors());}
+  $this->actingAs($ceo)->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertRedirect();
+  $this->assertNotNull(DB::table('approval_gates')->find($gate)->approved_at);
+  $svc->execute($reviewer,$first,S::Approved);
+  $svc->execute($reviewer,$first,S::Closed);
+  $svc->execute($worker,$tasks[1]->id,S::InProgress);
+  $this->assertDatabaseHas('tasks',['id'=>$first,'status'=>'closed']);
+  $this->assertDatabaseHas('tasks',['id'=>$tasks[1]->id,'status'=>'in_progress']);
+  $this->assertDatabaseHas('task_events',['task_id'=>$first,'to_status'=>'approved','actor_id'=>$reviewer->id]);
+  $this->assertDatabaseHas('employee_notifications',['task_id'=>$tasks[1]->id,'user_id'=>$worker->id]);
+ }
+}
