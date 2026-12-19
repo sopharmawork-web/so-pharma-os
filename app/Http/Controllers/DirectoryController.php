@@ -12,11 +12,13 @@ class DirectoryController {
  public function updateEmployee(Request $r,int $id){
  $this->authorize($r);
  $d=$r->validate(['name'=>'required|string|max:255','email'=>['required','email','max:255',Rule::unique('users','email')->ignore($id)],'role'=>'required|in:employee,manager,hr,accountant','department_id'=>['required',Rule::exists('departments','id')->where('active',true)],'job_title'=>'required|string|max:255','active'=>'required|boolean','password'=>'nullable|string|min:12|max:72']);
- DB::transaction(function()use($id,$d){
+ DB::transaction(function()use($id,$d,$r){
  $u=DB::table('users')->lockForUpdate()->find($id);abort_unless($u&&$u->role!=='ceo'&&DB::table('employees')->where('user_id',$id)->exists(),404);
  if(!$d['active']&&DB::table('tasks')->whereNotIn('status',['closed','cancelled'])->where(fn($q)=>$q->where('assignee_id',$id)->orWhere('reviewer_id',$id))->exists())throw \Illuminate\Validation\ValidationException::withMessages(['active'=>'أعد توزيع المهام المفتوحة قبل تعطيل الحساب']);
  $data=\Illuminate\Support\Arr::only($d,['name','email','role','department_id','active']);
  if(!empty($d['password']))$data['password']=Hash::make($d['password']);
+ $audit=\Illuminate\Support\Arr::except($data,['password']);$audit['password_reset']=isset($data['password']);$audit['job_title']=$d['job_title'];
+ DB::table('account_audit')->insert(['actor_id'=>$r->user()->id,'user_id'=>$id,'changes'=>json_encode($audit,JSON_THROW_ON_ERROR),'created_at'=>now()]);
  DB::table('users')->where('id',$id)->update($data+['remember_token'=>null,'updated_at'=>now()]);
  DB::table('employees')->where('user_id',$id)->update(['job_title'=>$d['job_title'],'updated_at'=>now()]);
  });return back();
