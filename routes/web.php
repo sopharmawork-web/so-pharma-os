@@ -38,3 +38,5 @@ Route::middleware('auth')->group(function(){Route::get('/automation',[\App\Http\
 Route::middleware('auth')->group(function(){Route::get('/approvals',[\App\Http\Controllers\ApprovalController::class,'index']);Route::post('/approvals',[\App\Http\Controllers\ApprovalController::class,'store']);Route::post('/approvals/{id}',[\App\Http\Controllers\ApprovalController::class,'approve']);});
 
 Route::middleware('auth')->group(function(){Route::get('/permissions',[\App\Http\Controllers\PermissionController::class,'index']);Route::post('/permissions',[\App\Http\Controllers\PermissionController::class,'store']);Route::post('/permissions/{id}/revoke',[\App\Http\Controllers\PermissionController::class,'revoke']);});
+
+Route::middleware('auth')->group(function(){Route::get('/recurring',[\App\Http\Controllers\RecurringTaskController::class,'index']);Route::post('/recurring',[\App\Http\Controllers\RecurringTaskController::class,'store']);Route::post('/recurring/{id}/toggle',[\App\Http\Controllers\RecurringTaskController::class,'toggle']);});
