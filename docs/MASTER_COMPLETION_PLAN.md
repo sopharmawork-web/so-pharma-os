@@ -61,3 +61,10 @@ Phase 03 remains incomplete and is deferred, not accepted. Begin phase 04 withou
 - [ ] Verify duplicate handling, contact records, status and history.
 - [ ] Verify links to tasks and follow-ups, and protect referenced records.
 - [ ] Run integration tests and record successful CI before closure.
+
+## Phase 04 implementation evidence
+- Partner duplicate validation, editing, activation and Arabic form: commits 374be2c, 693c148, b8fcb47, 5563136.
+- Client creation, editing, activation and Arabic forms: commits 6740fd2, 7961b76, 78fd3e1, 495ff45.
+- CI 266 (50492869016) passed on 495ff453416ad041d394ccc519e11b871245a0b9.
+- DirectoryManagementTest.php added at 26471ed93887e65dc8633175a43629a4ea8e658c; targeted test execution pending verification.
+- Remaining: department-scoped access policy (currently CEO-only), concurrent duplicate prevention, change history and relationship protection tests. Phase remains open.
