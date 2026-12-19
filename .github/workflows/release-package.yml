@@ -1,0 +1,38 @@
+name: V1 deployment package
+on:
+  push:
+    branches: [release/v1-package, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit
+      - run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      - name: Package deployment files
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/release"
+          cp composer.lock "$RUNNER_TEMP/release/"
+          cp -a vendor "$RUNNER_TEMP/release/"
+          rm -rf "$RUNNER_TEMP/release/.github" "$RUNNER_TEMP/release/tests"
+          test ! -f "$RUNNER_TEMP/release/.env"
+          tar -czf "$RUNNER_TEMP/so-pharma-os-v1.tar.gz" -C "$RUNNER_TEMP/release" .
+          cd "$RUNNER_TEMP"
+          sha256sum so-pharma-os-v1.tar.gz > so-pharma-os-v1.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: so-pharma-os-v1-deployment
+          path: |
+            ${{ runner.temp }}/so-pharma-os-v1.tar.gz
+            ${{ runner.temp }}/so-pharma-os-v1.tar.gz.sha256
+            composer.lock
+          retention-days: 30
