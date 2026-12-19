@@ -26,7 +26,7 @@ final class DirectoryImportTest extends TestCase {
  public function test_xlsx_partner_import_skips_duplicates_and_audits():void {
  $ceo=User::findOrFail(DB::table('users')->insertGetId(['name'=>'CEO','email'=>'ceo@example.test','password'=>Hash::make('TestPassword123!'),'role'=>'ceo','active'=>true]));
  $book=new \PhpOffice\PhpSpreadsheet\Spreadsheet();
- $book->getActiveSheet()->fromArray([['name','type','country'],['Example Factory','factory','Egypt'],[' example factory ','factory',' EGYPT '],['Example Factory','supplier','Egypt']]);
+ $book->getActiveSheet()->fromArray([['name','type','country','address','contact_name','email','phone','capabilities'],['Example Factory','factory','Egypt','','','','',''],[' example factory ','factory',' EGYPT ','','','','',''],['Example Factory','supplier','Egypt','','','','','']]);
  $path=tempnam(sys_get_temp_dir(),'directory');
  try {
  (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save($path);
