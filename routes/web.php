@@ -34,3 +34,5 @@ Route::middleware('auth')->group(function(){Route::get('/projects',[App\Http\Con
 Route::post('/projects/{project}/generate',[App\Http\Controllers\ProjectController::class,'generate'])->middleware('auth');
 
 Route::middleware('auth')->group(function(){Route::get('/automation',[\App\Http\Controllers\AutomationController::class,'index']);Route::post('/automation',[\App\Http\Controllers\AutomationController::class,'store']);});
+
+Route::middleware('auth')->group(function(){Route::get('/approvals',[\App\Http\Controllers\ApprovalController::class,'index']);Route::post('/approvals',[\App\Http\Controllers\ApprovalController::class,'store']);Route::post('/approvals/{id}',[\App\Http\Controllers\ApprovalController::class,'approve']);});
