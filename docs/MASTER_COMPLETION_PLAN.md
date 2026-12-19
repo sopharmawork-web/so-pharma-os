@@ -1,5 +1,36 @@
 # SO PHARMA OS — Master Completion Plan
 
+## CEO-approved V1.0 scope reset — 2026-12-19
+
+**Controlling decision:** Deliver a Business Operations Management System, not a full ERP. This section supersedes earlier sequencing and expansion requirements for V1.0; historical evidence and unresolved security gates remain intact.
+
+### In scope
+- CEO, manager and employee dashboards; departments, reporting lines and role/object-level access.
+- Daily tasks, assignments, deadlines, escalation, basic notifications and KPI reports.
+- Client, factory and supplier directories; registration, manufacturing and export project tracking.
+- Basic service/product catalog and approved prices; simple operational and financial approval records under existing CEO-approved rules.
+- Arabic RTL interface; essential attachments only if existing and secure.
+
+### Deferred (not deleted)
+- Advanced document center, complex automation, full bilingual UI, comprehensive accounting/ERP, advanced pricing and unnecessary architectural rewrites.
+- Existing modules remain in repository; hide or disable nonessential UI/routes where appropriate after security review. No destructive migrations or removal of historical records.
+- No Zoho access or integration; SO EXPO remains independent.
+
+### Release gates (mandatory)
+1. Freeze feature expansion; inventory existing functionality and map it to V1 scope.
+2. Close phase 03 security gaps: actual organization and object-level authorization, financial approval and audit integrity, supplier payment amount/identity, technical/design responsibilities. Do not relax financial controls to simplify UX.
+3. Pin dependencies with composer.lock; fix critical security and maintainability defects only. Refactor incrementally when justified by risk; no blanket Eloquent rewrite.
+4. Simplify navigation and Arabic user workflows; verify direct URLs and role isolation.
+5. Verify MySQL and SQLite regression suites, browser role workflows, backup/restore and cPanel installation with synthetic data.
+6. Obtain independent financial/security review and CEO acceptance before any live data import or limited production pilot.
+7. Expand only from documented operational feedback after pilot.
+
+### Current evidence
+- Phase 04 development gate previously passed; phase 05 catalog tests previously passed; private operational import remains deferred until release security gates.
+- Client architecture refactor 5a08fb188ce91a840607f5f9b9d1f08e4d789612; new scope security test e093cd60aa91c10f3ee3f54849f3599a3f045d07. Verify CI before acceptance.
+- No production readiness claim. This scope decision is not evidence of implemented UI changes or closed security gaps.
+
+
 Recovered from approved conversation, 2026-12-19. Existing Laravel 12 project; do not rebuild. Independent from SO EXPO (repository, database, users, deployment). No fictitious operational data.
 
 | Phase | Scope | Status |
