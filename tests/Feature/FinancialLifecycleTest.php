@@ -36,6 +36,9 @@ final class FinancialLifecycleTest extends TestCase {
  $this->post($url.'/disburse',['reference'=>'TEST'])->assertStatus(422);
  $this->post($url,['evidence'=>'TEST'])->assertForbidden();
  $this->actingAs($ceo)->from('/approvals')->post($url,['evidence'=>'TEST'])->assertRedirect('/approvals');
+ try{(new \App\Services\TaskTransitionService)->execute($ceo,$task,\App\Domain\Tasks\TaskStatus::Returned,'Return test');$this->fail('Approved financial task returned');}catch(\Illuminate\Validation\ValidationException $e){$this->assertArrayHasKey('status',$e->errors());}
+ $this->assertDatabaseHas('tasks',['id'=>$task,'status'=>'submitted']);
+ $this->assertNotNull(DB::table('approval_gates')->find($gate->id)->approved_at);
  $this->actingAs($employee)->post($url.'/disburse',['reference'=>'TEST'])->assertForbidden();
  $this->actingAs($accountant)->from('/approvals')->post($url.'/disburse',['reference'=>'TEST'])->assertRedirect('/approvals');
  $this->post($url.'/disburse',['reference'=>'TEST'])->assertStatus(422);
