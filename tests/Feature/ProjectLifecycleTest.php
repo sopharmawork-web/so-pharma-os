@@ -33,7 +33,12 @@ final class ProjectLifecycleTest extends TestCase {
   try{$svc->execute($worker,$first,S::Approved);$this->fail('Self approval allowed');}catch(AuthorizationException $e){$this->assertTrue(true);}
   $gate=DB::table('approval_gates')->insertGetId(['task_id'=>$first,'kind'=>'supplier_payment','approver_id'=>$ceo->id,'created_by'=>$ceo->id]);
   try{$svc->execute($reviewer,$first,S::Approved);$this->fail('Missing gate ignored');}catch(ValidationException $e){$this->assertArrayHasKey('status',$e->errors());}
-  $this->actingAs($ceo)->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertRedirect();
+  $this->actingAs($ceo)->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertStatus(422);
+  $this->assertNull(DB::table('approval_gates')->find($gate)->approved_at);
+  DB::table('approval_gates')->where('id',$gate)->delete();
+  $this->post('/approvals',['task_id'=>$first,'kind'=>'supplier_payment','approver_id'=>$ceo->id])->assertRedirect()->assertSessionHasNoErrors();
+  $gate=DB::table('approval_gates')->where('task_id',$first)->where('kind','supplier_payment')->value('id');
+  $this->post('/approvals/'.$gate,['evidence'=>'Test approval'])->assertRedirect();
   $this->assertNotNull(DB::table('approval_gates')->find($gate)->approved_at);
   $svc->execute($reviewer,$first,S::Approved);
   $svc->execute($reviewer,$first,S::Closed);
