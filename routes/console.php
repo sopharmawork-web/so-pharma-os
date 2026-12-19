@@ -16,3 +16,6 @@ Artisan::command('sopharma:automation',function(){$this->info('Notifications: '.
 
 Artisan::command('sopharma:recurring',function(){$this->info('Generated: '.(new \App\Services\RecurringTaskService)->run());});
 \Illuminate\Support\Facades\Schedule::command('sopharma:recurring')->everyMinute()->withoutOverlapping();
+
+Artisan::command('sopharma:email-notifications',function(){$this->info('SMTP accepted: '.(new \App\Services\NotificationEmailService)->run());});
+\Illuminate\Support\Facades\Schedule::command('sopharma:email-notifications')->everyFiveMinutes()->withoutOverlapping();
