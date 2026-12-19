@@ -6,6 +6,49 @@ use Illuminate\Validation\Rule;
 final class ApprovalController {
  public const KINDS=['supplier_payment'=>'دفعة مورد','salary_advance_over_limit'=>'سلفة تتجاوز ثلث الراتب','salary_advance_within_limit'=>'سلفة في حدود ثلث الراتب','technical_release'=>'إفراج فني','design'=>'اعتماد تصميم','administrative'=>'اعتماد إداري'];
  public function index(Request $r){$u=$r->user();abort_unless($u->active,403);$q=DB::table('approval_gates')->join('tasks','tasks.id','=','approval_gates.task_id')->select('approval_gates.*','tasks.title');if($u->role!=='ceo')$q->where('approver_id',$u->id);return view('approvals',['gates'=>$q->orderByDesc('approval_gates.id')->paginate(30),'kinds'=>self::KINDS,'admin'=>$u->role==='ceo','tasks'=>$u->role==='ceo'?DB::table('tasks')->whereIn('status',['draft','assigned','in_progress','returned','submitted'])->get():collect(),'users'=>$u->role==='ceo'?DB::table('users')->where('active',true)->get():collect()]);}
- public function store(Request $r){$u=$r->user();abort_unless($u->active&&$u->role==='ceo',403);$d=$r->validate(['task_id'=>'required|integer','kind'=>['required',Rule::in(array_keys(self::KINDS))],'approver_id'=>'required|integer','advance_amount'=>'required_if:kind,salary_advance_over_limit,salary_advance_within_limit|nullable|numeric|min:0.01|max:100000000','monthly_salary'=>'required_if:kind,salary_advance_over_limit,salary_advance_within_limit|nullable|numeric|min:0.01|max:100000000']);if(in_array($d['kind'],['salary_advance_over_limit','salary_advance_within_limit'],true)){$d['kind']=round((float)$d['advance_amount']*100)*3>round((float)$d['monthly_salary']*100)?'salary_advance_over_limit':'salary_advance_within_limit';}unset($d['advance_amount'],$d['monthly_salary']);DB::transaction(function()use($u,$d){$t=DB::table('tasks')->lockForUpdate()->find($d['task_id']);$a=DB::table('users')->where('active',true)->find($d['approver_id']);abort_unless($t&&$a&&in_array($t->status,['draft','assigned','in_progress','returned','submitted'],true)&&$a->id!=$t->assignee_id,422);abort_unless((new \App\Services\PermissionService)->allows($a,$d['kind']),403);if(DB::table('approval_gates')->where('task_id',$t->id)->where('kind',$d['kind'])->exists())throw \Illuminate\Validation\ValidationException::withMessages(['kind'=>'الاعتماد موجود بالفعل']);DB::table('approval_gates')->insert($d+['created_by'=>$u->id,'created_at'=>now(),'updated_at'=>now()]);});return back();}
- public function approve(Request $r,int $id){$u=$r->user();abort_unless($u->active,403);$d=$r->validate(['evidence'=>'required|string|max:2000']);DB::transaction(function()use($u,$id,$d){$g=DB::table('approval_gates')->find($id);abort_unless($g,404);$t=DB::table('tasks')->lockForUpdate()->find($g->task_id);$g=DB::table('approval_gates')->lockForUpdate()->find($id);abort_unless($g->approver_id==$u->id&&$t->assignee_id!=$u->id&&(new \App\Services\PermissionService)->allows($u,$g->kind),403);abort_unless(!$g->approved_at&&$t->status==='submitted',422);DB::table('approval_gates')->where('id',$id)->update(['approved_at'=>now(),'evidence'=>$d['evidence'],'updated_at'=>now()]);});return back();}
+ public function store(Request $r){
+  $u=$r->user();abort_unless($u->active&&$u->role==='ceo',403);
+  $d=$r->validate(['task_id'=>'required|integer','kind'=>['required',Rule::in(array_keys(self::KINDS))],'approver_id'=>'required|integer','advance_amount'=>'required_if:kind,salary_advance_over_limit,salary_advance_within_limit|nullable|numeric|min:0.01|max:100000000|decimal:0,2']);
+  DB::transaction(function()use($u,$d){
+   $t=DB::table('tasks')->lockForUpdate()->find($d['task_id']);
+   $a=DB::table('users')->where('active',true)->find($d['approver_id']);
+   abort_unless($t&&$a&&in_array($t->status,['draft','assigned','in_progress','returned','submitted'],true)&&$a->id!=$t->assignee_id,422);
+   $advance=in_array($d['kind'],['salary_advance_over_limit','salary_advance_within_limit'],true);
+   $payroll=null;$amount=null;
+   if($advance){
+    $employee=DB::table('employees')->where('user_id',$t->assignee_id)->first();
+    $payroll=$employee?DB::table('approved_payroll')->where('employee_id',$employee->id)->where('period',now()->startOfMonth()->toDateString())->where('approved_at','<=',now())->lockForUpdate()->first():null;
+    if(!$payroll||$payroll->monthly_salary<=0)throw \\Illuminate\\Validation\\ValidationException::withMessages(['advance_amount'=>'لا يوجد راتب معتمد للموظف عن الشهر الحالي']);
+    $amount=$d['advance_amount'];
+    $d['kind']=round((float)$amount*100)*3>round((float)$payroll->monthly_salary*100)?'salary_advance_over_limit':'salary_advance_within_limit';
+   }
+   abort_unless((new \\App\\Services\\PermissionService)->allows($a,$d['kind']),403);
+   $existing=DB::table('approval_gates')->where('task_id',$t->id);
+   if($advance)$existing->whereIn('kind',['salary_advance_over_limit','salary_advance_within_limit']);else $existing->where('kind',$d['kind']);
+   if($existing->exists())throw \\Illuminate\\Validation\\ValidationException::withMessages(['kind'=>'الاعتماد موجود بالفعل']);
+   unset($d['advance_amount']);
+   $id=DB::table('approval_gates')->insertGetId($d+['created_by'=>$u->id,'created_at'=>now(),'updated_at'=>now()]);
+   if($advance||$d['kind']==='supplier_payment')DB::table('financial_approval_audit')->insert(['approval_gate_id'=>$id,'actor_id'=>$u->id,'payroll_id'=>$payroll?->id,'event'=>'created','kind'=>$d['kind'],'advance_amount'=>$amount,'monthly_salary'=>$payroll?->monthly_salary,'created_at'=>now()]);
+  });return back();
+ }
+ public function approve(Request $r,int $id){
+  $u=$r->user();abort_unless($u->active,403);$d=$r->validate(['evidence'=>'required|string|max:2000']);
+  DB::transaction(function()use($u,$id,$d){
+   $g=DB::table('approval_gates')->find($id);abort_unless($g,404);
+   $t=DB::table('tasks')->lockForUpdate()->find($g->task_id);$g=DB::table('approval_gates')->lockForUpdate()->find($id);
+   abort_unless($g->approver_id==$u->id&&$t->assignee_id!=$u->id&&(new \\App\\Services\\PermissionService)->allows($u,$g->kind),403);
+   abort_unless(!$g->approved_at&&$t->status==='submitted',422);
+   $advance=in_array($g->kind,['salary_advance_over_limit','salary_advance_within_limit'],true);
+   if($advance||$g->kind==='supplier_payment'){
+    $snapshot=DB::table('financial_approval_audit')->where('approval_gate_id',$id)->where('event','created')->first();
+    if($advance){
+     abort_unless($snapshot&&$snapshot->payroll_id,422);
+     $payroll=DB::table('approved_payroll')->join('employees','employees.id','=','approved_payroll.employee_id')->where('approved_payroll.id',$snapshot->payroll_id)->where('employees.user_id',$t->assignee_id)->where('period',now()->startOfMonth()->toDateString())->where('approved_at','<=',now())->select('approved_payroll.*')->first();
+     abort_unless($payroll&&(float)$payroll->monthly_salary===(float)$snapshot->monthly_salary,422);
+    }
+    DB::table('financial_approval_audit')->insert(['approval_gate_id'=>$id,'actor_id'=>$u->id,'payroll_id'=>$snapshot?->payroll_id,'event'=>'approved','kind'=>$g->kind,'advance_amount'=>$snapshot?->advance_amount,'monthly_salary'=>$snapshot?->monthly_salary,'created_at'=>now()]);
+   }
+   DB::table('approval_gates')->where('id',$id)->update(['approved_at'=>now(),'evidence'=>$d['evidence'],'updated_at'=>now()]);
+  });return back();
+ }
 }
