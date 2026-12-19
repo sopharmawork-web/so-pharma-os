@@ -16,7 +16,7 @@ final class ProjectLifecycleTest extends TestCase {
  public function test_workflow_enforces_dependencies_and_independent_approval():void {
   $dept=DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test','active'=>true]);
   $ceo=$this->account('ceo',$dept);$worker=$this->account('employee',$dept);$reviewer=$this->account('manager',$dept);
-  $client=DB::table('clients')->insertGetId(['name'=>'Test client','department_id'=>$dept]);
+  $client=DB::table('clients')->insertGetId(['name'=>'Test client','identity_key'=>hash('sha256',json_encode(['test client','',''],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)),'department_id'=>$dept]);
   $project=DB::table('projects')->insertGetId(['title'=>'Test project','client_id'=>$client,'department_id'=>$dept,'owner_id'=>$ceo->id,'workflow_type'=>'registration','status'=>'active']);
   $titles=(new WorkflowCatalog)->steps('registration');
   $steps=array_fill(0,count($titles),['assignee_id'=>$worker->id,'reviewer_id'=>$reviewer->id,'due_at'=>'2027-01-10 12:00']);
