@@ -77,3 +77,8 @@ Complete phase 04 acceptance gates before implementing phase 05. Phase 05 must u
 - Normalized identity checks and concurrent unique-conflict handling implemented at 597b8d7 and f4f2bc1. XLSX partner fixture corrected at 8955903; CI 300 (50495138569) pending at checkpoint.
 - Remaining: verify CI 300; enforce non-null identity keys across all writers and fixtures; verify MySQL concurrency. Do not mark phase 04 complete until gates pass.
 - Phase 05 acceptance scope: product/service master, versioned prices with currency and effective dates, fee inclusion, cost and margin, project/client/partner links, CEO-authorized changes and audit, regression tests. No Zoho access. No unverified price seed data.
+
+## Phase 04 verified database checkpoint
+- CI 300 (50495138569) passed including actual XLSX partner import.
+- CI 305 (50513009256) passed at f686cbe45773c28849bdfe512e100e476c311549: 51 tests, 274 assertions, migration 000021 completed. Non-null unique directory identity keys implemented and verified on SQLite.
+- Remaining closure gate: MySQL concurrent insert and migration verification; no production acceptance yet.
