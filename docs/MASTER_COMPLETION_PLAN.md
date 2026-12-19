@@ -85,3 +85,13 @@ Complete phase 04 acceptance gates before implementing phase 05. Phase 05 must u
 
 ## Phase 04 closure — verified
 CI 308 (50513287558), commit ecc36e5aa607aa02ec0a3ca61b539f7266ecced1: MySQL 8 and SQLite both passed 51 tests / 274 assertions; two-session concurrent duplicate inserts rejected for clients and partners; NULL identity rejected. Phase 04 development gate complete. Production deployment acceptance remains phase 11/12. Phase 05 begins; phase 03 remains deferred. No Zoho access.
+
+## Phase 05 checkpoint — 2026-12-19
+- [x] Catalog master, versioned prices, currency, effective dates, fee policy, commission, basic cost margin and audit; CEO-only access.
+- [x] CI 316 (50515314699): MySQL and SQLite each passed 52 tests / 303 assertions, including catalog lifecycle.
+- [x] Client, partner and project relationship schema, audited endpoint and RTL UI implemented (603039b, 5ff95da, b88b6cd, 3defd5f).
+- [x] Private local CSV importer with dry run, explicit CEO attribution, transaction and idempotency (d7f5119); import regression test b48b1bb; CI 322 (50516306979) succeeded.
+- [ ] Relationship regression test b66d17d9a080d7f7a8bc312981548d82e5ef5c1d: verify CI.
+- [ ] Prepare confidential COM-01 V1.0 CSV outside repository; no actual commercial prices in Git history. Confirm effective date at deployment; quote-only services must have blank price.
+- [ ] Run private import against authorized target database and reconcile counts, fees and source references. No production access asserted.
+- [ ] Final acceptance and closure. Phase 03 remains deferred. No Zoho access.
