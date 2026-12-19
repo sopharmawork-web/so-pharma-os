@@ -7,8 +7,8 @@ Recovered from approved conversation, 2026-12-19. Existing Laravel 12 project; d
 | 01 | CEO and employee dashboards | Existing implementation reported; verification pending |
 | 02 | Department manager dashboard | Existing implementation reported; verification pending |
 | 03 | Employee records, hierarchy, permissions and governance | DEFERRED — open gaps retained by CEO direction |
-| 04 | Clients, factories and suppliers | IN PROGRESS — CEO authorized progression |
-| 05 | Products, services and prices | Open |
+| 04 | Clients, factories and suppliers | COMPLETE — CI 308 verified |
+| 05 | Products, services and prices | IN PROGRESS |
 | 06 | Document center | Open |
 | 07 | Performance and reports | Verify existing implementation |
 | 08 | Notifications, automation and escalation | Verify existing implementation |
@@ -56,11 +56,11 @@ README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding mod
 ## CEO sequencing decision
 Phase 03 remains incomplete and is deferred, not accepted. Begin phase 04 without removing its outstanding governance gates.
 ## Phase 04 acceptance checklist
-- [ ] Verify client and factory/supplier CRUD and validation.
-- [ ] Verify department-scoped access and direct URL authorization.
-- [ ] Verify duplicate handling, contact records, status and history.
-- [ ] Verify links to tasks and follow-ups, and protect referenced records.
-- [ ] Run integration tests and record successful CI before closure.
+- [x] Verify client and factory/supplier CRUD and validation.
+- [x] Verify department-scoped access and direct URL authorization.
+- [x] Verify duplicate handling, contact records, status and history.
+- [x] Verify links to tasks and follow-ups, and protect referenced records.
+- [x] Run integration tests and record successful CI before closure.
 
 ## Phase 04 implementation evidence
 - Partner duplicate validation, editing, activation and Arabic form: commits 374be2c, 693c148, b8fcb47, 5563136.
@@ -82,3 +82,6 @@ Complete phase 04 acceptance gates before implementing phase 05. Phase 05 must u
 - CI 300 (50495138569) passed including actual XLSX partner import.
 - CI 305 (50513009256) passed at f686cbe45773c28849bdfe512e100e476c311549: 51 tests, 274 assertions, migration 000021 completed. Non-null unique directory identity keys implemented and verified on SQLite.
 - Remaining closure gate: MySQL concurrent insert and migration verification; no production acceptance yet.
+
+## Phase 04 closure — verified
+CI 308 (50513287558), commit ecc36e5aa607aa02ec0a3ca61b539f7266ecced1: MySQL 8 and SQLite both passed 51 tests / 274 assertions; two-session concurrent duplicate inserts rejected for clients and partners; NULL identity rejected. Phase 04 development gate complete. Production deployment acceptance remains phase 11/12. Phase 05 begins; phase 03 remains deferred. No Zoho access.
