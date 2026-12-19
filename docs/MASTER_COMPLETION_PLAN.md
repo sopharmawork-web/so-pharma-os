@@ -6,8 +6,8 @@ Recovered from approved conversation, 2026-12-19. Existing Laravel 12 project; d
 |---|---|---|
 | 01 | CEO and employee dashboards | Existing implementation reported; verification pending |
 | 02 | Department manager dashboard | Existing implementation reported; verification pending |
-| 03 | Employee records, hierarchy, permissions and governance | IN PROGRESS — priority closure per CEO |
-| 04 | Clients, factories and suppliers | Verify existing implementation |
+| 03 | Employee records, hierarchy, permissions and governance | DEFERRED — open gaps retained by CEO direction |
+| 04 | Clients, factories and suppliers | IN PROGRESS — CEO authorized progression |
 | 05 | Products, services and prices | Open |
 | 06 | Document center | Open |
 | 07 | Performance and reports | Verify existing implementation |
@@ -52,3 +52,12 @@ README.md describes Laravel 12 / PHP 8.2+, Blade, Arabic RTL and outstanding mod
 - Supplier payment lifecycle integration test passed CI 255 (50491319394), commit ccc46dc52e3e79427bf971b3e837e75d23223da2.
 - Cumulative advance threshold, missing payroll and tampered salary integration tests passed CI 256 (50491381221), commit e00b4a1ff7102485540d57dae3bb23b5f5b40042.
 - Financial regression milestone verified. Full phase closure remains blocked by organization assignment verification, complete object-level authorization matrix, technical/design responsibility verification, and supplier payment amount capture and reconciliation. Disbursement records are internal, not bank transfers. No production acceptance asserted.
+
+## CEO sequencing decision
+Phase 03 remains incomplete and is deferred, not accepted. Begin phase 04 without removing its outstanding governance gates.
+## Phase 04 acceptance checklist
+- [ ] Verify client and factory/supplier CRUD and validation.
+- [ ] Verify department-scoped access and direct URL authorization.
+- [ ] Verify duplicate handling, contact records, status and history.
+- [ ] Verify links to tasks and follow-ups, and protect referenced records.
+- [ ] Run integration tests and record successful CI before closure.
