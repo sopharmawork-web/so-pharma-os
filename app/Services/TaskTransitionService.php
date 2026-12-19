@@ -14,6 +14,8 @@ class TaskTransitionService {
  if(!(new TaskPolicy)->transition($actor,$task,$next)) throw new AuthorizationException();
  if(in_array($next,[S::Returned,S::Cancelled,S::Submitted],true) && trim($reason??'')==='') throw \Illuminate\Validation\ValidationException::withMessages(['reason'=>'يجب إدخال السبب أو دليل الإنجاز']);
  if(in_array($next,[S::InProgress,S::Submitted,S::Approved],true) && DB::table('task_dependencies')->join('tasks','tasks.id','=','task_dependencies.prerequisite_id')->where('task_dependencies.task_id',$task->id)->whereNotIn('tasks.status',['approved','closed'])->exists())throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'يجب اعتماد المهام السابقة أولاً']);
+ if($next===S::Approved && DB::table('approval_gates')->where('task_id',$task->id)->whereNull('approved_at')->exists())throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'يجب استكمال الاعتمادات المتخصصة أولاً']);
+ if($next===S::Returned)DB::table('approval_gates')->where('task_id',$task->id)->update(['approved_at'=>null,'evidence'=>null,'updated_at'=>now()]);
  $previous=$task->status;
  $task->status=$next;
  if($next===S::Approved) $task->approved_at=now();
