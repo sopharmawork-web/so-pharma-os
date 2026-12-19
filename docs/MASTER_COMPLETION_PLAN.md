@@ -95,3 +95,6 @@ CI 308 (50513287558), commit ecc36e5aa607aa02ec0a3ca61b539f7266ecced1: MySQL 8 a
 - [ ] Prepare confidential COM-01 V1.0 CSV outside repository; no actual commercial prices in Git history. Confirm effective date at deployment; quote-only services must have blank price.
 - [ ] Run private import against authorized target database and reconcile counts, fees and source references. No production access asserted.
 - [ ] Final acceptance and closure. Phase 03 remains deferred. No Zoho access.
+
+## Operational migration sources — CEO supplied
+Four source tabs across three existing spreadsheets: supplier directory; registration/manufacturing/export clients; factory contracts; incoming/outgoing shipments 2026–2027. Metadata access verified. Treat sources as read-only; stage private exports outside Git, normalize identities, reconcile duplicates and validate foreign keys before import. Do not store source URLs, credentials, actual commercial records or contracts in Git. Shipment sheet includes incoming and outgoing correspondence; classify before treating records as export shipments. Production import remains pending authorized target database access. No Zoho access.
