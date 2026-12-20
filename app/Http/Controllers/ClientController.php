@@ -54,6 +54,7 @@ final class ClientController
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:50',
             'contact_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
             'department_id' => 'required|exists:departments,id',
             'active' => 'required|boolean',
         ]);
