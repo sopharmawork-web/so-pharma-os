@@ -49,11 +49,11 @@ final class ClientScopeSecurityTest extends TestCase
         $ceo = $make('ceo','ceo-contact@example.test');
         $employee = $make('employee','employee-contact@example.test');
         $payload = ['name'=>'Contact fixture','contact_name'=>'Example Person',
-            'phone'=>'+201012345678','country'=>'مصر','active'=>1,'department_id'=>$dept];
+            'phone'=>'+201012345678','country'=>'مصر','address'=>'Test address','active'=>1,'department_id'=>$dept];
         $this->actingAs($ceo)->post('/clients',$payload)->assertRedirect()->assertSessionHasNoErrors();
         $id = DB::table('clients')->where('name','Contact fixture')->value('id');
         $this->assertNotNull($id);
-        $this->get('/clients/'.$id)->assertOk()->assertSee('Example Person');
+        $this->get('/clients/'.$id)->assertOk()->assertSee('Example Person')->assertSee('Test address');
         $edited = array_replace($payload,['contact_name'=>'Changed Contact']);
         $this->actingAs($employee)->post('/clients/'.$id.'/update',$edited)->assertForbidden();
         $this->assertDatabaseHas('clients',['id'=>$id,'contact_name'=>'Example Person']);
