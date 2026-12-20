@@ -45,6 +45,16 @@ final class AccessTest extends TestCase {
   $this->assertSame('account_created',json_decode($audit->changes,true)['event']);
   $this->assertStringNotContainsString($data['password'],$audit->changes);
  }
+ public function test_employee_dashboard_prioritizes_personal_tasks_without_ceo_panels():void {
+  $this->actingAs($this->account('employee'))->get('/dashboard')->assertOk()
+   ->assertSee('مساحة عمل الموظف')->assertSee('مهام اليوم')->assertSee('التنبيهات والأداء')
+   ->assertDontSee('قرارات تحتاج تدخلك')->assertDontSee('متابعة فريق الإدارة');
+ }
+ public function test_manager_keeps_team_panel_without_ceo_panels():void {
+  $this->actingAs($this->account('manager'))->get('/dashboard')->assertOk()
+   ->assertSee('لوحة مدير الإدارة')->assertSee('متابعة فريق الإدارة')
+   ->assertDontSee('قرارات تحتاج تدخلك');
+ }
  public function test_ceo_can_render_core_pages():void {
   $this->actingAs($this->account('ceo'));
   foreach(['/dashboard','/tasks','/projects','/directory','/clients','/partners','/performance','/permissions','/automation','/recurring','/workflows','/data-center','/kpi','/approvals','/notifications'] as $path) $this->get($path)->assertOk();
