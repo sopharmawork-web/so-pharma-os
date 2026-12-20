@@ -29,6 +29,13 @@ final class ProjectLifecycleTest extends TestCase {
    $this->actingAs($worker)->get($path)->assertOk()->assertSee('Alpha '.$noun)->assertDontSee('Gamma '.$noun)->assertDontSee('Beta '.$noun);
    $this->actingAs($ceo)->get($path)->assertOk()->assertSee('Alpha '.$noun)->assertSee('Beta '.$noun)->assertSee('Gamma '.$noun);
   }
+  $this->actingAs($worker)->get('/tasks')->assertOk()->assertSee('جدول المهام')->assertSee('os-navigation',false)
+   ->assertSee('/tasks/'.$ids['Alpha'][1].'/transition',false)->assertDontSee('name="department_id"',false);
+  $this->get('/tasks?view=board')->assertOk()->assertSee('اللوحة تعرض المهام')->assertSee('Alpha Task')->assertDontSee('Beta Task');
+  $this->actingAs($manager)->get('/tasks?search=Gamma')->assertOk()->assertSee('Gamma Task')->assertDontSee('Alpha Task')
+   ->assertSee('name="department_id"',false);
+  $this->actingAs($ceo)->get('/projects')->assertOk()->assertSee('جدول المشروعات')->assertSee('/projects/'.$ids['Alpha'][0].'/close',false);
+  $this->actingAs($worker)->get('/projects')->assertOk()->assertDontSee('/projects/'.$ids['Alpha'][0].'/close',false);
   $this->actingAs($manager)->post('/projects/'.$ids['Beta'][0].'/close',['evidence'=>'Unauthorized'])->assertForbidden();
   $this->actingAs($worker)->post('/projects/'.$ids['Gamma'][0].'/close',['evidence'=>'Unauthorized'])->assertForbidden();
   $this->assertDatabaseHas('projects',['id'=>$ids['Beta'][0],'status'=>'active']);
