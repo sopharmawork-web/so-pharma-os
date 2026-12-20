@@ -10,13 +10,14 @@ return new class extends Migration
     {
         Schema::table('clients', function (Blueprint $table): void {
             $table->string('contact_name')->nullable();
+            $table->string('address')->nullable();
         });
     }
 
     public function down(): void
     {
         Schema::table('clients', function (Blueprint $table): void {
-            $table->dropColumn('contact_name');
+            $table->dropColumn(['contact_name','address']);
         });
     }
 };
