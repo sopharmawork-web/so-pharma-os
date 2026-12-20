@@ -3,9 +3,6 @@
 <header class="os-workspace-head"><div><p class="os-section-label">مساحة العمل</p><h1>الاعتمادات</h1><p class="os-muted">الاعتماد وتسجيل الصرف خطوتان منفصلتان.</p></div>
 @if($admin)<a class="os-workspace-primary" href="#new-record" onclick="document.getElementById('new-record').open=true">طلب اعتماد جديد</a>@endif</header>
 @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
-@if($admin)<details class="os-workspace-form" id="new-record" @if($errors->any()) open @endif><summary>طلب اعتماد جديد</summary>
-<form method="post" action="/approvals">@csrf<select name="task_id" required>@foreach($tasks as $t)<option value="{{ $t->id }}">{{ $t->title }}</option>@endforeach</select><select name="kind">@foreach($requestKinds as $k=>$v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select><select name="approver_id">@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select><label>قيمة السلفة (للسلف فقط)<input name="advance_amount" type="number" min="0.01" step="0.01"></label><fieldset><legend>بيانات دفعة المورد (بالجنيه المصري)</legend><label>المورد أو المصنع<select name="supplier_id"><option value="">اختر</option>@foreach($suppliers as $supplier)<option value="{{ $supplier->id }}">{{ $supplier->name }}</option>@endforeach</select></label><label>المبلغ<input name="supplier_amount" type="number" min="0.01" step="0.01"></label><label>مرجع الفاتورة أو الطلب<input name="supplier_reference" maxlength="200"></label></fieldset><p>يتم احتساب حد السلفة من الراتب المعتمد للشهر الحالي.</p><a href="/payroll">سجل الرواتب المعتمدة</a><button>إضافة اعتماد إلزامي</button></form>
-</details>@endif
 <div class="os-workspace-panel">
 <header class="os-panel-title"><h2>قائمة الاعتمادات</h2><span class="os-muted">{{ $gates->total() }} سجل</span></header>
 <div class="os-workspace-table" role="region" aria-label="جدول الاعتمادات" tabindex="0">
@@ -25,4 +22,8 @@
 @endforelse
 </tbody></table></div>
 <div class="os-workspace-footer">{{ $gates->links() }}</div>
-</div></div></main></div></body></html>
+</div>
+@if($admin)<details class="os-workspace-form" id="new-record" @if($errors->any()) open @endif><summary>طلب اعتماد جديد</summary>
+<form method="post" action="/approvals">@csrf<select name="task_id" required>@foreach($tasks as $t)<option value="{{ $t->id }}">{{ $t->title }}</option>@endforeach</select><select name="kind">@foreach($requestKinds as $k=>$v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select><select name="approver_id">@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select><label>قيمة السلفة (للسلف فقط)<input name="advance_amount" type="number" min="0.01" step="0.01"></label><fieldset><legend>بيانات دفعة المورد (بالجنيه المصري)</legend><label>المورد أو المصنع<select name="supplier_id"><option value="">اختر</option>@foreach($suppliers as $supplier)<option value="{{ $supplier->id }}">{{ $supplier->name }}</option>@endforeach</select></label><label>المبلغ<input name="supplier_amount" type="number" min="0.01" step="0.01"></label><label>مرجع الفاتورة أو الطلب<input name="supplier_reference" maxlength="200"></label></fieldset><p>يتم احتساب حد السلفة من الراتب المعتمد للشهر الحالي.</p><a href="/payroll">سجل الرواتب المعتمدة</a><button>إضافة اعتماد إلزامي</button></form>
+</details>@endif
+</div></main></div></body></html>
