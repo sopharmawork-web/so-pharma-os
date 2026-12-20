@@ -3,9 +3,6 @@
 <header class="os-workspace-head"><div><p class="os-section-label">مساحة العمل</p><h1>المشروعات</h1><p class="os-muted">تابع إنجاز كل مشروع ومواعيد التسليم.</p></div>
 @if($admin)<a class="os-workspace-primary" href="#new-record" onclick="document.getElementById('new-record').open=true">مشروع جديد</a>@endif</header>
 @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
-@if($admin)<details class="os-workspace-form" id="new-record" @if($errors->any()) open @endif><summary>مشروع جديد</summary>
-<form method="post" action="/projects">@csrf<input name="title" required placeholder="اسم المشروع"><label>العميل<select name="client_id" required>@foreach($clients as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></label><label>المسؤول<select name="owner_id" required>@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></label><select name="workflow_type"><option value="registration">تسجيل</option><option value="manufacturing">تصنيع</option><option value="export">تصدير</option></select><input type="date" name="due_date"><button>إنشاء مشروع</button></form>
-</details>@endif
 <div class="os-workspace-panel">
 <header class="os-panel-title"><h2>قائمة المشروعات</h2><span class="os-muted">{{ $projects->total() }} سجل</span></header>
 <div class="os-workspace-table" role="region" aria-label="جدول المشروعات" tabindex="0">
@@ -26,4 +23,8 @@
 @endforelse
 </tbody></table></div>
 <div class="os-workspace-footer">{{ $projects->links() }}</div>
-</div></div></main></div></body></html>
+</div>
+@if($admin)<details class="os-workspace-form" id="new-record" @if($errors->any()) open @endif><summary>مشروع جديد</summary>
+<form method="post" action="/projects">@csrf<input name="title" required placeholder="اسم المشروع"><label>العميل<select name="client_id" required>@foreach($clients as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></label><label>المسؤول<select name="owner_id" required>@foreach($users as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></label><select name="workflow_type"><option value="registration">تسجيل</option><option value="manufacturing">تصنيع</option><option value="export">تصدير</option></select><input type="date" name="due_date"><button>إنشاء مشروع</button></form>
+</details>@endif
+</div></main></div></body></html>
