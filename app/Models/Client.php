@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Client extends Model
 {
-    protected $fillable = ['name', 'country', 'email', 'phone', 'contact_name', 'department_id', 'active', 'identity_key'];
+    protected $fillable = ['name', 'country', 'email', 'phone', 'contact_name', 'address', 'department_id', 'active', 'identity_key'];
 
     protected function casts(): array
     {
