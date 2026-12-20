@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="{{ asset('css/enterprise.css') }}?v=workspace-20261220">
 <header class="os-top"><div class="os-row"><button hidden type="button" class="os-button os-nav-toggle" aria-controls="os-navigation" aria-expanded="false" id="os-nav-open">☰ القائمة</button><span class="os-brand" dir="ltr">SO PHARMA <b>OS</b></span></div><div class="os-row"><a class="os-header-link" href="{{ url('notifications') }}">التنبيهات</a><span class="os-user">{{ auth()->user()->name }}</span><form method="post" action="{{ route('logout') }}">@csrf<button class="os-button">خروج</button></form></div></header>
 <div class="os-shell" id="os-layout">
 <button type="button" hidden class="os-nav-shade" id="os-nav-shade" aria-label="إغلاق القائمة" tabindex="-1"></button>
@@ -44,6 +45,8 @@ if($role==='accountant')$groups['الحسابات']=['payroll'=>['الرواتب
  function setOpen(active, restore) {
   layout.classList.toggle('os-nav-open', active);
   show.setAttribute('aria-expanded', String(active));
+  show.hidden = close.hidden = !range.matches;
+  shade.hidden = !active;
   nav.inert = range.matches && !active;
   if (active) close.focus();
   else if (restore && range.matches) show.focus();
@@ -64,7 +67,6 @@ if($role==='accountant')$groups['الحسابات']=['payroll'=>['الرواتب
  });
  range.addEventListener('change', () => setOpen(false, false));
  setOpen(false, false);
- show.hidden = close.hidden = shade.hidden = false;
  layout.classList.add('os-nav-ready');
  document.documentElement.classList.add('os-nav-enabled');
 }());
