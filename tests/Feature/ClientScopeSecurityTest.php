@@ -35,4 +35,29 @@ final class ClientScopeSecurityTest extends TestCase
         $this->assertNull($client->created_at);
         $this->assertSame('Allowed',$client->name);
     }
+
+    public function test_ceo_can_update_contact_and_employee_cannot(): void
+    {
+        $dept = DB::table('departments')->insertGetId(['name_ar'=>'اختبار','name_en'=>'Test']);
+        $make = function (string $role, string $email) use ($dept): User {
+            $id = DB::table('users')->insertGetId([
+                'name'=>$role,'email'=>$email,'password'=>'test-only','role'=>$role,
+                'active'=>true,'department_id'=>$dept,
+            ]);
+            return User::findOrFail($id);
+        };
+        $ceo = $make('ceo','ceo-contact@example.test');
+        $employee = $make('employee','employee-contact@example.test');
+        $payload = ['name'=>'Contact fixture','contact_name'=>'Example Person',
+            'phone'=>'+201012345678','country'=>'مصر','address'=>'Test address','active'=>1,'department_id'=>$dept];
+        $this->actingAs($ceo)->post('/clients',$payload)->assertRedirect()->assertSessionHasNoErrors();
+        $id = DB::table('clients')->where('name','Contact fixture')->value('id');
+        $this->assertNotNull($id);
+        $this->get('/clients/'.$id)->assertOk()->assertSee('Example Person')->assertSee('Test address');
+        $edited = array_replace($payload,['contact_name'=>'Changed Contact']);
+        $this->actingAs($employee)->post('/clients/'.$id.'/update',$edited)->assertForbidden();
+        $this->assertDatabaseHas('clients',['id'=>$id,'contact_name'=>'Example Person']);
+        $this->actingAs($ceo)->post('/clients/'.$id.'/update',$edited)->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('clients',['id'=>$id,'contact_name'=>'Changed Contact','phone'=>'+201012345678']);
+    }
 }
