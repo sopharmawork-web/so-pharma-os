@@ -5,3 +5,81 @@
 @media(max-width:720px){.os-shell,.os-shell.os-compact{grid-template-columns:1fr}.os-sidebar{position:static;min-height:0;max-height:none}.os-sidebar.os-collapsed{display:none}.os-sidebar a{flex-shrink:0}.os-top{position:static}.os-user{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.os-header-link{display:none}.os-top .os-row{gap:6px}}
 
 .os-breadcrumb{font-size:12px;color:var(--muted);margin-bottom:12px}.os-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:16px 0}.os-facts dt{font-size:12px;color:var(--muted)}.os-facts dd{margin:4px 0;overflow-wrap:anywhere}.os-subnav{display:flex;gap:20px;border-bottom:1px solid var(--border);padding:10px 0}.os-subnav a{font-weight:600}.os-main section[id]{scroll-margin-top:80px}.os-profile h1{margin:0}.os-main article h2{color:var(--navy)}
+
+/* SO PHARMA OS — shared green enterprise interface, rev 2026-12 */
+:root{
+  --navy:#142f29;--accent:#22634e;--surface:#f0f4f2;--text:#203932;
+  --border:#dce7e2;--muted:#536b63;--os-forest:#103a32;
+  --os-mint:#e6f2ec;--os-white:#fff;--os-warm:#f8eee7;--os-warm-ink:#884622;
+  --os-radius:14px;--os-shadow:0 4px 18px rgba(15,56,46,.05);
+}
+body{font-size:15px;line-height:1.65}
+.os-top{border-bottom-color:var(--border);background:#fff;padding-inline:clamp(12px,3vw,28px)}
+.os-top .os-brand{font-size:15px;letter-spacing:.055em;white-space:nowrap}
+.os-top .os-button{border-radius:9px;transition:background-color .15s ease}
+.os-top .os-button:hover{background:var(--os-mint)}
+.os-sidebar{background:var(--os-forest);color:#e5f2ec;border-color:var(--os-forest);padding-block:18px}
+.os-sidebar a{color:#e5f2ec;border-radius:8px;margin-block:3px;min-height:42px}
+.os-sidebar small{color:#b5d4c7;font-weight:600}
+.os-sidebar a:hover,.os-sidebar a[aria-current=page]{background:#26574b;color:#fff;border-inline-start-color:#8ed2b2;text-decoration:none}
+.os-sidebar summary{color:#e5f2ec}
+.os-sidebar a:focus-visible,.os-sidebar summary:focus-visible{outline:2px solid #b9edce;outline-offset:-3px}
+.os-main{padding:clamp(17px,3vw,32px);padding-block-end:36px}
+.os-main > h1,.os-profile h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:0;line-height:1.35;color:var(--navy)}
+.os-main > h1{border-inline-start:4px solid #4b9879;padding-inline-start:12px;margin-block:0 17px}
+.os-main h2{font-size:clamp(17px,1.65vw,22px);color:var(--navy);line-height:1.45}
+.os-main h3{color:var(--navy)}
+.os-muted,.os-breadcrumb{color:var(--muted)}
+.os-main :is(section,article),.os-panel,.os-metric{
+  border-color:var(--border);border-radius:var(--os-radius);box-shadow:var(--os-shadow)
+}
+.os-main :is(section,article):not(.ceo-card):not(.ceo-hero){padding:clamp(14px,2.25vw,22px)}
+.os-metric strong{color:#1c5543}
+.os-panel p{border-bottom-color:#e6eee9}
+.os-main fieldset{border-radius:12px;padding:14px}
+.os-main label,.os-login label{font-weight:600}
+.os-main :is(input:not([type=checkbox]):not([type=radio]),select,textarea),.os-login input{
+  border-color:#b8cbc2;border-radius:9px;padding:9px 11px;min-height:42px
+}
+.os-main input[type=checkbox],.os-main input[type=radio]{accent-color:var(--accent)}
+.os-main button,.os-login button{
+  border-radius:9px;min-height:40px;font-weight:650;transition:background-color .15s ease
+}
+.os-main button:hover:not(:disabled),.os-login button:hover:not(:disabled){background:#164d3e}
+.os-main button:disabled,.os-login button:disabled{opacity:.58;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline-color:#21735b}
+.os-main .os-table{border:1px solid var(--border);border-radius:12px;background:white;margin-block:10px}
+.os-main table{font-size:14px}
+.os-main th{background:#eaf2ee;color:#244739;font-weight:700}
+.os-main :is(th,td){padding:11px 13px;border-bottom-color:#e0eae4}
+.os-main table tbody tr:hover{background:#f0f7f3}
+.os-status{border-radius:100px;padding:3px 10px;background:var(--os-mint);color:#205443;font-weight:650}
+.os-status.closed{background:#e9eeeb;color:#374d44}
+.os-main [role=alert],.os-login [role=alert]{padding:8px 11px;border-radius:8px;background:#fff0ed;color:#8d2925}
+.os-subnav{flex-wrap:wrap;gap:8px 18px;border-bottom-color:var(--border)}
+.board section{background:#e8f1ec;border-color:#ccded4}
+.board article{box-shadow:none}
+.os-login{
+  margin-block:clamp(28px,10vh,100px);padding:clamp(22px,5vw,34px);max-width:460px;
+  border-radius:18px;border-block-start:5px solid var(--os-forest);box-shadow:0 12px 38px rgba(15,56,46,.10)
+}
+.os-login .os-brand{color:var(--os-forest)}
+.os-login .os-auth-secondary{margin-top:12px}
+.os-login .os-auth-secondary button{color:var(--accent);background:#e9f3ee}
+.os-login .os-auth-secondary button:hover:not(:disabled){color:#fff;background:#164d3e}
+@media(max-width:720px){
+  .os-main{padding:16px 12px 26px}
+  .os-top .os-brand{font-size:13px}
+  .os-sidebar{padding:8px;background:var(--os-forest);gap:5px}
+  .os-sidebar a{min-height:40px;padding:7px 10px}
+  .os-main>table{display:block;overflow-x:auto}
+  .os-main :is(th,td){padding:9px 10px}
+}
+@media(max-width:480px){
+  .os-main form>label{min-width:0;width:100%}
+  .os-main form>label :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%}
+  .os-login{margin-inline:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .os-main button,.os-login button,.os-top .os-button{transition:none}
+}
