@@ -103,3 +103,9 @@
  .os-mobile-label{display:block;font-size:11px;color:#536c61;margin-bottom:2px}
  .os-workspace .os-search-field{max-width:none}
 }
+
+/* Keep short workspace pages against the top of the grid, not vertically centered. */
+.os-shell > .os-main{margin-block:0}
+.os-shell > .os-main:has(> .os-workspace){padding-block-start:14px}
+.os-workspace-head{margin-block:0 12px}
+.os-workspace .os-panel-title{padding-block:9px}
