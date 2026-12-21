@@ -15,7 +15,7 @@
 <section class="doc-card"><h2>1. عرض السعر</h2>
 @if($d)
 <p>{{ $types[$d->service_type] }} · {{ $papers[$d->paperwork] }} · {{ $modes[$q['mode']] }} · صلاحيته لغاية {{ $q['valid_until'] }}.</p>
-<p>الإجمالي <b>{{ number_format($q['total_minor']/(10**$q['places']),$q['places']) }} {{ $q['currency'] }}</b></p>
+<p>الإجمالي <b>{{ number_format(intdiv($q['total_minor'],10**$q['places']),0).'.'.str_pad((string)($q['total_minor']%(10**$q['places'])),$q['places'],'0',STR_PAD_LEFT) }} {{ $q['currency'] }}</b></p>
 @endif
 @if($d?->quote_approved_at)
 <p>عرض معتمد ومسجّل باسم العميل عند الاعتماد.</p>
