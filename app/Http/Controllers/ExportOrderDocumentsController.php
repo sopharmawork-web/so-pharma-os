@@ -75,7 +75,7 @@ final class ExportOrderDocumentsController
                 $this->invalid("lines.$i.price", 'عدد الكسور أكبر من المسموح للعملة المختارة.');
             }
             $l['price_minor']=$this->scaled($l['price'],$places);
-            $l['total_minor']=intdiv($qty*$l['price_minor']+500,1000);
+            $l['total_minor']=intdiv($qty,1000)*$l['price_minor']+intdiv(($qty%1000)*$l['price_minor']+500,1000);
             $total+=$l['total_minor'];
         }
         unset($l);
