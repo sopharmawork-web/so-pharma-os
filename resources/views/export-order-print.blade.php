@@ -12,7 +12,7 @@ td,th{border:1px solid #cad5d0;padding:.45rem;text-align:start}th{background:#eb
 </style></head><body>
 @php($pro=$kind==='proforma')
 @php($digits=$q['places'])
-@php($amount=fn($v)=>number_format($v/(10**$digits),$digits))
+@php($amount=fn($v)=>number_format(intdiv($v,10**$digits),0).'.'.str_pad((string)($v%(10**$digits)),$digits,'0',STR_PAD_LEFT))
 <header><div><strong>SO PHARMA</strong><h1>{{ $pro?'فاتورة مبدئية':'عرض سعر' }}</h1></div><div><p dir="ltr">{{ $pro?'PI':'QT' }}-{{ $p->id }}</p><p>{{ \Illuminate\Support\Carbon::parse($pro?$d->proforma_at:$d->quote_approved_at)->timezone('Africa/Cairo')->format('Y-m-d') }}</p></div></header>
 <button type="button" class="no-print" onclick="window.print()">طباعة / حفظ PDF</button>
 <dl>
